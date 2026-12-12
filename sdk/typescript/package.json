@@ -1,0 +1,14 @@
+{
+  "name": "@2kpay/institutional",
+  "version": "1.0.0",
+  "description": "Server-side client for the 2kPay institutional payments API (TAIFA integration contract v1). Never use in apps or browsers.",
+  "type": "module",
+  "main": "src/index.ts",
+  "engines": { "node": ">=22.6" },
+  "scripts": {
+    "typecheck": "tsc --noEmit --strict --target es2022 --module nodenext --moduleResolution nodenext --types node src/index.ts",
+    "test:e2e": "node --experimental-strip-types --test test/"
+  },
+  "license": "UNLICENSED",
+  "private": true
+}

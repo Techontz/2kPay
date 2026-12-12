@@ -1,0 +1,36 @@
+# HTTPS with an automatic Let's Encrypt certificate for SITE_HOST.
+{$SITE_HOST} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	# Merchants' servers and payment providers call the API directly; the rest is the Next.js app.
+	@api path /v1/* /callbacks/* /up
+	handle @api {
+		reverse_proxy api:8000 {
+			# The visitor's real IP, set here so a client cannot fake it (read by ViewerAddress middleware).
+			header_up X-Viewer-Address "{remote_host}:0"
+		}
+	}
+	handle {
+		reverse_proxy web:3000 {
+			header_up X-Viewer-Address "{remote_host}:0"
+			flush_interval -1   # stream Ask AI answers as they are written
+		}
+	}
+}
+
+# www → main domain
+www.{$SITE_HOST} {
+	redir https://{$SITE_HOST}{uri} permanent
+}
+
+# The temporary sslip.io address keeps working: it forwards to the real domain.
+{$LEGACY_HOST:legacy.localhost} {
+	redir https://{$SITE_HOST}{uri} permanent
+}

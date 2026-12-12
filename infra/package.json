@@ -1,0 +1,19 @@
+{
+  "name": "2kpay-infra",
+  "private": true,
+  "description": "AWS infrastructure for 2kPay (CDK): ECS Fargate, RDS Postgres, ALB, CloudFront, S3, Secrets Manager. Region af-south-1.",
+  "scripts": {
+    "synth": "cdk synth",
+    "diff": "cdk diff",
+    "deploy": "cdk deploy --require-approval broadening",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "aws-cdk": "^2.1149.0",
+    "aws-cdk-lib": "^2.278.0",
+    "constructs": "^10.8.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

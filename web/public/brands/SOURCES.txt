@@ -1,0 +1,13 @@
+Payment network logos, from Wikimedia Commons (commons.wikimedia.org), used only to show which
+payment methods 2kPay supports. Each logo is a trademark of its owner. Replace them with the
+official artwork from each provider's brand kit once partner agreements are signed.
+
+mpesa.png       File:M-pesa-logo.png                 (M-Pesa, red Vodacom style used in Tanzania)
+airtel.svg      File:Airtel Africa logo.svg          (Airtel Money, Airtel Africa)
+yas.svg         File:Yas Tanzania.svg                (Mixx by Yas, Yas Tanzania)
+halotel.png     File:Logo new Halotel.png            (HaloPesa, Halotel)
+mpesa-ke.svg    File:M-PESA LOGO-01.svg              (M-PESA, Safaricom green used in Kenya)
+mtn.svg         File:MTN Logo.svg                    (MTN MoMo, MTN Uganda)
+visa.svg        File:Visa Inc. logo (2021–present).svg
+mastercard.svg  File:Mastercard 2019 logo.svg
+mtn-mark.svg    derived from mtn.svg: oval only, background removed so it sits on an MTN-yellow circle

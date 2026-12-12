@@ -1,0 +1,77 @@
+# 2kPay on one server (Vultr, Ubuntu 24.04). Everything runs here; only Caddy is reachable from the internet.
+name: twokpay
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: twokpay
+      POSTGRES_USER: twokpay
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set in .env}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U twokpay -d twokpay"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: { context: ../../backend }
+    image: twokpay-api:latest
+    command: ["web"]
+    restart: unless-stopped
+    env_file: .env
+    volumes: [files:/app/storage/app]
+    depends_on: { db: { condition: service_healthy } }
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/up"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+
+  worker:
+    image: twokpay-api:latest
+    command: ["worker"]
+    restart: unless-stopped
+    healthcheck: { disable: true }   # the image's check is for the web server
+    env_file: .env
+    volumes: [files:/app/storage/app]
+    depends_on: { api: { condition: service_started } }
+
+  scheduler:
+    image: twokpay-api:latest
+    command: ["scheduler"]
+    restart: unless-stopped
+    healthcheck: { disable: true }   # the image's check is for the web server
+    env_file: .env
+    depends_on: { api: { condition: service_started } }
+
+  web:
+    build:
+      context: ../../web
+      args: { TWOK_API_ORIGIN: "http://api:8000" }
+    image: twokpay-web:latest
+    restart: unless-stopped
+    environment:
+      TWOK_API_ORIGIN: http://api:8000
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    depends_on: [api]
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment: { SITE_HOST: "${SITE_HOST:?set in .env}", LEGACY_HOST: "${LEGACY_HOST:-legacy.localhost}" }
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [web, api]
+
+volumes:
+  pgdata:
+  files:
+  caddy_data:
+  caddy_config:

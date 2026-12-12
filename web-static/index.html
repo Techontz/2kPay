@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>2kPay — One API. Every payment.</title>
+  <meta name="description" content="2K Payment Gateway: one API for mobile money, cards, banks and QR payments across Tanzania and East Africa. Sandbox in minutes, manage everything from your phone." />
+  <meta name="theme-color" content="#04213F" />
+  <link rel="icon" href="assets/img/2k-app-icon.webp" type="image/webp" />
+  <link rel="apple-touch-icon" href="assets/img/2k-app-icon.webp" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <!-- ============ HEADER ============ -->
+  <header class="nav" data-nav>
+    <div class="container nav__inner">
+      <a class="brand" href="#" aria-label="2kPay home">
+        <img class="brand__mark" src="assets/img/2k-app-icon.webp" alt="" />
+        <span class="brand__word">2kPay</span>
+      </a>
+
+      <nav class="nav__links" aria-label="Primary">
+        <div class="nav__item has-menu">
+          <button class="nav__link" aria-expanded="false" aria-haspopup="true" data-menu-btn>Products <span class="chev" aria-hidden="true"></span></button>
+          <div class="mega" role="menu">
+            <div class="mega__grid">
+              <a class="mega__item" href="#products" role="menuitem"><span class="ico ico--sm">⌁</span><span><b>Checkout</b><small>Hosted, embedded and mobile SDK checkout</small></span></a>
+              <a class="mega__item" href="#products" role="menuitem"><span class="ico ico--sm">⌗</span><span><b>Payment links &amp; QR</b><small>Get paid without writing code</small></span></a>
+              <a class="mega__item" href="#products" role="menuitem"><span class="ico ico--sm">≡</span><span><b>Invoicing</b><small>Invoices, reminders and receipts</small></span></a>
+              <a class="mega__item" href="#products" role="menuitem"><span class="ico ico--sm">↗</span><span><b>Payouts</b><small>Bulk disbursements with maker-checker</small></span></a>
+              <a class="mega__item" href="#products" role="menuitem"><span class="ico ico--sm">⋔</span><span><b>Split payments</b><small>Marketplace allocations and escrow</small></span></a>
+              <a class="mega__item" href="#products" role="menuitem"><span class="ico ico--sm">✓</span><span><b>Reconciliation</b><small>Ledger-backed, auditable matching</small></span></a>
+            </div>
+            <a class="mega__foot" href="#methods">See every payment method →</a>
+          </div>
+        </div>
+        <a class="nav__link" href="#developers">Developers</a>
+        <a class="nav__link" href="#app">Mobile app</a>
+        <a class="nav__link" href="#methods">Payment methods</a>
+        <a class="nav__link" href="#pricing">Pricing</a>
+      </nav>
+
+      <div class="nav__actions">
+        <div class="lang" role="group" aria-label="Language">
+          <button class="lang__btn is-active" aria-pressed="true" data-lang="en">EN</button>
+          <button class="lang__btn" aria-pressed="false" data-lang="sw">SW</button>
+        </div>
+        <a class="btn btn--ghost" href="#">Log in</a>
+        <a class="btn btn--primary" href="#get-started">Get started</a>
+        <button class="nav__burger" aria-label="Open menu" aria-expanded="false" data-burger><span></span><span></span></button>
+      </div>
+    </div>
+    <div class="drawer" data-drawer hidden>
+      <a href="#products">Products</a>
+      <a href="#developers">Developers</a>
+      <a href="#app">Mobile app</a>
+      <a href="#methods">Payment methods</a>
+      <a href="#pricing">Pricing</a>
+      <div class="drawer__cta"><a class="btn btn--ghost-light" href="#">Log in</a><a class="btn btn--light" href="#get-started">Get started</a></div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ============ HERO ============ -->
+    <section class="hero">
+      <div class="hero__bg" aria-hidden="true">
+        <div class="hero__grid"></div>
+      </div>
+      <div class="container hero__inner">
+        <div class="hero__copy">
+          <a class="chip chip--dark" href="#developers"><span class="dot dot--live"></span> Sandbox is open for developers <span aria-hidden="true">→</span></a>
+          <h1 class="hero__title" data-i18n="hero_title">One API.<br/><span class="muted-light">Every payment.</span></h1>
+          <p class="hero__lead" data-i18n="hero_lead">Accept mobile money, cards, bank transfers and QR payments through a single integration. Built for Tanzania first, ready for East Africa.</p>
+          <div class="hero__cta">
+            <a class="btn btn--light btn--lg" href="#get-started" data-i18n="cta_start">Start building, free</a>
+            <a class="btn btn--ghost-light btn--lg" href="#developers">Read the docs</a>
+          </div>
+          <ul class="rails" aria-label="Target payment methods">
+            <li>M-Pesa</li><li>Mixx by Yas</li><li>Airtel Money</li><li>HaloPesa</li><li>Visa</li><li>Mastercard</li><li>Bank</li><li>QR</li>
+          </ul>
+          <div class="hero__pills">
+            <span class="pill-feature"><span class="ico ico--xs">⚡</span> Sandbox keys in minutes</span>
+            <span class="pill-feature"><span class="ico ico--xs">⧉</span> One integration, many rails</span>
+          </div>
+        </div>
+
+        <!-- Phone mockup: 2K app home (illustrative sandbox data) -->
+        <div class="hero__visual" aria-label="2kPay mobile app preview">
+          <div class="phone phone--hero">
+            <div class="phone__notch"></div>
+            <div class="screen">
+              <div class="status"><span>9:41</span><span class="status__icons">▮▮▮ ◠ ▭</span></div>
+              <div class="app-top">
+                <div class="avatar">NM<span class="badge">3</span></div>
+                <button class="project-switch">Duka Online <span class="tag tag--sandbox">SANDBOX</span> ▾</button>
+                <div class="icon-btn">◔</div>
+              </div>
+              <div class="balance">
+                <span class="balance__label">Today's volume</span>
+                <strong class="balance__value">4,820,500 <em>TZS</em></strong>
+                <span class="balance__sub"><span class="up">▲ 12.4%</span> vs yesterday</span>
+              </div>
+              <div class="actionbar">
+                <span class="actionbar__btn">↙ Request</span>
+                <span class="actionbar__plus">+</span>
+                <span class="actionbar__btn">Payout ↗</span>
+              </div>
+              <div class="mini-card">
+                <div class="mini-card__head"><span>Provider success</span><span class="muted">24h</span></div>
+                <div class="bar-row"><span>M-Pesa</span><div class="bar"><i style="width:98%"></i></div><b>98.2%</b></div>
+                <div class="bar-row"><span>Mixx by Yas</span><div class="bar"><i style="width:96%"></i></div><b>96.7%</b></div>
+                <div class="bar-row"><span>Airtel Money</span><div class="bar"><i style="width:94%"></i></div><b>94.1%</b></div>
+                <div class="bar-row"><span>Cards</span><div class="bar"><i style="width:91%"></i></div><b>91.5%</b></div>
+              </div>
+              <div class="tx-list">
+                <div class="tx"><span class="tx__ava">MP</span><span class="tx__meta"><b>ORDER-1042</b><small>M-Pesa · 2m ago</small></span><span class="tx__amt pos">+25,000</span></div>
+                <div class="tx"><span class="tx__ava">VI</span><span class="tx__meta"><b>ORDER-1041</b><small>Visa ··4242 · 9m ago</small></span><span class="tx__amt pos">+148,000</span></div>
+              </div>
+              <nav class="tabbar" aria-hidden="true">
+                <span class="is-active"><i>⌂</i>Home</span><span><i>▦</i>Projects</span><span><i>⇄</i>Payments</span><span><i>&lt;/&gt;</i>Developers</span><span><i>◯</i>Account</span>
+              </nav>
+            </div>
+          </div>
+
+          <div class="float float--checkout">
+            <div class="float__head"><img class="float__mark" src="assets/img/2k-app-icon.webp" alt="" /><span>Checkout</span><span class="tag tag--sandbox">TEST</span></div>
+            <div class="float__amount">TZS 25,000</div>
+            <div class="method is-selected"><span class="radio"></span>M-Pesa<span class="muted">+255 7•• ••• 678</span></div>
+            <div class="method"><span class="radio"></span>Airtel Money</div>
+            <div class="method"><span class="radio"></span>Card</div>
+            <div class="float__btn">Pay TZS 25,000</div>
+            <small class="float__note">You'll confirm on your phone. We never ask for your PIN.</small>
+          </div>
+
+          <div class="float float--event">
+            <span class="dot dot--ok"></span>
+            <span><b>payment.succeeded</b><small>pi_8Kq2…a91 · signed · 182ms</small></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PROOF / RAILS MARQUEE ============ -->
+    <section class="proof">
+      <div class="container">
+        <p class="proof__line">One integration for <b>mobile money</b>, <b>banks</b>, <b>cards</b>, <b>QR</b> and <b>national payment rails</b>, so you never integrate each provider separately.</p>
+      </div>
+      <div class="marquee" aria-label="Target integrations">
+        <div class="marquee__track">
+          <span>Vodacom M-Pesa</span><span>Mixx by Yas</span><span>Airtel Money</span><span>HaloPesa</span><span>T-Pesa</span><span>AzamPesa</span><span>NMB</span><span>CRDB</span><span>NBC</span><span>Stanbic</span><span>Absa</span><span>Equity</span><span>Visa</span><span>Mastercard</span><span>UnionPay</span><span>TIPS</span><span>GePG</span><span>PAPSS</span>
+          <span aria-hidden="true">Vodacom M-Pesa</span><span aria-hidden="true">Mixx by Yas</span><span aria-hidden="true">Airtel Money</span><span aria-hidden="true">HaloPesa</span><span aria-hidden="true">T-Pesa</span><span aria-hidden="true">AzamPesa</span><span aria-hidden="true">NMB</span><span aria-hidden="true">CRDB</span><span aria-hidden="true">NBC</span><span aria-hidden="true">Stanbic</span><span aria-hidden="true">Absa</span><span aria-hidden="true">Equity</span><span aria-hidden="true">Visa</span><span aria-hidden="true">Mastercard</span><span aria-hidden="true">UnionPay</span><span aria-hidden="true">TIPS</span><span aria-hidden="true">GePG</span><span aria-hidden="true">PAPSS</span>
+        </div>
+      </div>
+      <p class="container fineprint">Providers shown are target integrations. Each goes live only once its partner agreement, licence and certified integration are in place.</p>
+    </section>
+
+    <!-- ============ PRODUCTS (bento) ============ -->
+    <section class="section" id="products">
+      <div class="container">
+        <header class="sec-head">
+          <span class="eyebrow">Products</span>
+          <h2>Flexible products that grow with your business</h2>
+          <p>Everything from a single payment link to a full marketplace runs on the same core: one ledger, one set of webhooks, one dashboard.</p>
+        </header>
+
+        <div class="bento">
+          <article class="card card--xl card--dark reveal">
+            <div class="card__text">
+              <span class="eyebrow eyebrow--light">Checkout</span>
+              <h3>A checkout your customers trust</h3>
+              <p>Hosted, embedded or native in your app. It shows only the methods you've enabled, lists fees before confirmation, and works in English and Swahili.</p>
+              <a class="link link--light" href="#developers">Explore checkout →</a>
+            </div>
+            <div class="card__visual">
+              <div class="checkout-mock">
+                <div class="checkout-mock__merchant"><span class="m-logo">DO</span><span><b>Duka Online</b><small>Order #1042</small></span><span class="lang-toggle">EN | SW</span></div>
+                <div class="checkout-mock__total"><small>Total</small><strong>TZS 25,000</strong></div>
+                <div class="seg"><span class="is-on">Mobile money</span><span>Card</span><span>Bank</span><span>QR</span></div>
+                <label class="field"><small>Phone number</small><span>+255 712 345 678</span><em class="op">Operator: M-Pesa ▾</em></label>
+                <div class="fees"><span>Processing fee</span><span>Included</span></div>
+                <div class="checkout-mock__btn">Pay TZS 25,000</div>
+                <small class="secure">🔒 Secured by 2kPay</small>
+              </div>
+            </div>
+          </article>
+
+          <article class="card reveal">
+            <span class="ico">⌗</span>
+            <h3>Payment links &amp; QR</h3>
+            <p>Create a link or dynamic QR from your phone and share it on WhatsApp, SMS or email. No code needed.</p>
+            <div class="qr-mini" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </article>
+
+          <article class="card reveal">
+            <span class="ico">≡</span>
+            <h3>Smart invoicing</h3>
+            <p>Recurring and partial payments, reminders, credit notes and PDF receipts, reconciled automatically.</p>
+            <div class="inv-mini"><span>INV-0087</span><span class="tag tag--ok">Paid</span><span>INV-0088</span><span class="tag tag--warn">Due in 3d</span></div>
+          </article>
+
+          <article class="card reveal">
+            <span class="ico">↗</span>
+            <h3>Payouts</h3>
+            <p>Pay suppliers, drivers and partners in bulk. Upload a CSV, a second approver signs off, and every payment is tracked.</p>
+          </article>
+
+          <article class="card reveal">
+            <span class="ico">⋔</span>
+            <h3>Split payments &amp; escrow</h3>
+            <p>Split each payment between platform, merchant and delivery partner by fixed amount, percentage or contract rule.</p>
+            <div class="split-mini"><i style="--w:70%">Merchant 70%</i><i style="--w:20%">Delivery</i><i style="--w:10%"></i></div>
+          </article>
+
+          <article class="card card--wide reveal">
+            <div>
+              <span class="ico">✓</span>
+              <h3>Reconciliation you can audit</h3>
+              <p>A double-entry ledger sits behind every transaction. Provider statements are matched by reference, amount and fee, and exceptions go to a review queue.</p>
+            </div>
+            <div class="recon">
+              <div class="recon__row"><span>Matched</span><div class="bar"><i style="width:97%"></i></div><b>1,284</b></div>
+              <div class="recon__row"><span>Fee variance</span><div class="bar bar--warn"><i style="width:6%"></i></div><b>9</b></div>
+              <div class="recon__row"><span>Missing at provider</span><div class="bar bar--err"><i style="width:2%"></i></div><b>2</b></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ DEVELOPERS ============ -->
+    <section class="section section--dark" id="developers">
+      <div class="container dev">
+        <div class="dev__copy">
+          <span class="eyebrow eyebrow--light">For developers</span>
+          <h2>Integrate once. Accept every rail.</h2>
+          <p>Create a payment intent and 2kPay picks the eligible methods, talks to each provider and returns one standard response. Every API uses the same states, error codes and webhook events.</p>
+          <ul class="checks checks--light">
+            <li>Versioned REST API with an OpenAPI spec and a Postman collection</li>
+            <li>Idempotency keys on every write, so retries never double-charge</li>
+            <li>Signed webhooks with replay protection and a dead-letter queue</li>
+            <li>A sandbox simulator for timeouts, delayed callbacks and provider downtime</li>
+          </ul>
+          <div class="hero__cta">
+            <a class="btn btn--light" href="#get-started">Get sandbox keys</a>
+            <a class="btn btn--ghost-light" href="#">API reference</a>
+          </div>
+        </div>
+
+        <div class="code" data-tabs>
+          <div class="code__bar">
+            <div class="code__dots"><i></i><i></i><i></i></div>
+            <div class="code__tabs" role="tablist" aria-label="Code language">
+              <button role="tab" aria-selected="true" data-tab="node">Node.js</button>
+              <button role="tab" aria-selected="false" data-tab="python">Python</button>
+              <button role="tab" aria-selected="false" data-tab="php">Laravel</button>
+              <button role="tab" aria-selected="false" data-tab="dart">Flutter</button>
+              <button role="tab" aria-selected="false" data-tab="curl">cURL</button>
+            </div>
+            <button class="code__copy" data-copy aria-label="Copy code">Copy</button>
+          </div>
+<pre class="code__body" role="tabpanel" data-panel="node"><code><span class="k">import</span> TwoK <span class="k">from</span> <span class="s">"@2kpay/node"</span>;
+
+<span class="c">// Secret key stays on your server, never in the app</span>
+<span class="k">const</span> twok = <span class="k">new</span> TwoK(process.env.<span class="v">TWOK_SECRET_KEY</span>);
+
+<span class="k">const</span> intent = <span class="k">await</span> twok.paymentIntents.<span class="f">create</span>({
+  amount: <span class="n">25000</span>,
+  currency: <span class="s">"TZS"</span>,
+  payment_methods: [<span class="s">"mpesa"</span>, <span class="s">"mixx_by_yas"</span>, <span class="s">"airtel_money"</span>, <span class="s">"card"</span>],
+  customer: { phone: <span class="s">"+255712345678"</span> },
+  reference: <span class="s">"ORDER-1042"</span>,
+}, { idempotencyKey: <span class="s">"order-1042"</span> });
+
+<span class="c">// → { id: "pi_8Kq2…", status: "requires_customer_action" }</span></code></pre>
+<pre class="code__body" role="tabpanel" data-panel="python" hidden><code><span class="k">import</span> os, twokpay
+
+twok = twokpay.Client(os.environ[<span class="s">"TWOK_SECRET_KEY"</span>])
+
+intent = twok.payment_intents.<span class="f">create</span>(
+    amount=<span class="n">25000</span>,
+    currency=<span class="s">"TZS"</span>,
+    payment_methods=[<span class="s">"mpesa"</span>, <span class="s">"mixx_by_yas"</span>, <span class="s">"airtel_money"</span>, <span class="s">"card"</span>],
+    customer={<span class="s">"phone"</span>: <span class="s">"+255712345678"</span>},
+    reference=<span class="s">"ORDER-1042"</span>,
+    idempotency_key=<span class="s">"order-1042"</span>,
+)</code></pre>
+<pre class="code__body" role="tabpanel" data-panel="php" hidden><code><span class="k">use</span> TwoK\Facades\TwoK;
+
+<span class="v">$intent</span> = TwoK::paymentIntents()-&gt;<span class="f">create</span>([
+    <span class="s">'amount'</span>          =&gt; <span class="n">25000</span>,
+    <span class="s">'currency'</span>        =&gt; <span class="s">'TZS'</span>,
+    <span class="s">'payment_methods'</span> =&gt; [<span class="s">'mpesa'</span>, <span class="s">'mixx_by_yas'</span>, <span class="s">'airtel_money'</span>, <span class="s">'card'</span>],
+    <span class="s">'customer'</span>        =&gt; [<span class="s">'phone'</span> =&gt; <span class="s">'+255712345678'</span>],
+    <span class="s">'reference'</span>       =&gt; <span class="s">'ORDER-1042'</span>,
+], idempotencyKey: <span class="s">'order-1042'</span>);</code></pre>
+<pre class="code__body" role="tabpanel" data-panel="dart" hidden><code><span class="c">// Your backend creates the intent and returns a short-lived client token.</span>
+<span class="k">final</span> result = <span class="k">await</span> TwoKCheckout.<span class="f">present</span>(
+  context,
+  clientToken: <span class="v">clientTokenFromYourServer</span>,
+  locale: <span class="s">'sw'</span>,
+);
+
+<span class="k">if</span> (result.status == PaymentStatus.processing) {
+  <span class="c">// Wait for the payment.succeeded webhook on your server</span>
+}</code></pre>
+<pre class="code__body" role="tabpanel" data-panel="curl" hidden><code>curl https://api.2kpay.co.tz/v1/payment-intents \
+  -u <span class="v">$TWOK_SECRET_KEY</span>: \
+  -H <span class="s">"Idempotency-Key: order-1042"</span> \
+  -d amount=<span class="n">25000</span> \
+  -d currency=<span class="s">TZS</span> \
+  -d <span class="s">"payment_methods[]=mpesa"</span> \
+  -d <span class="s">"payment_methods[]=airtel_money"</span> \
+  -d <span class="s">"customer[phone]=+255712345678"</span> \
+  -d reference=<span class="s">ORDER-1042</span></code></pre>
+          <div class="code__foot"><span class="dot dot--ok"></span> Sandbox · <code>sk_test_</code> keys never move real money · SDKs in preview</div>
+        </div>
+      </div>
+
+      <div class="container">
+        <div class="events">
+          <div class="events__head"><span class="eyebrow eyebrow--light">Webhooks</span><span class="muted-light">Same events for every provider</span></div>
+          <div class="events__list">
+            <span>payment.succeeded</span><span>payment.failed</span><span>payment.expired</span><span>refund.completed</span><span>payout.completed</span><span>settlement.completed</span><span>invoice.paid</span><span>subscription.activated</span><span>dispute.opened</span><span>provider.degraded</span>
+          </div>
+        </div>
+        <div class="stack">
+          <span class="eyebrow eyebrow--light">SDKs &amp; integrations</span>
+          <div class="stack__list">
+            <span>Flutter</span><span>React Native</span><span>Node.js</span><span>Next.js</span><span>Python</span><span>Django</span><span>Laravel</span><span>PHP</span><span>Java</span><span>Kotlin</span><span>Swift</span><span>.NET</span><span>Go</span><span>WooCommerce</span><span>Odoo</span><span>Magento</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ MOBILE COMMAND CENTRE ============ -->
+    <section class="section" id="app">
+      <div class="container">
+        <header class="sec-head sec-head--center">
+          <span class="eyebrow">2kPay mobile app</span>
+          <h2>Run your payments from your phone</h2>
+          <p>Create projects, issue sandbox keys, test endpoints and watch live transactions on Android and iOS. You don't need a laptop.</p>
+        </header>
+
+        <div class="phones">
+          <!-- Projects -->
+          <div class="phone reveal">
+            <div class="phone__notch"></div>
+            <div class="screen">
+              <div class="status"><span>9:41</span><span class="status__icons">▮▮▮ ◠ ▭</span></div>
+              <div class="scr-title"><h4>Projects</h4><span class="round-btn">+</span></div>
+              <div class="proj proj--dark">
+                <div class="proj__top"><span class="m-logo m-logo--light">DO</span><span class="tag tag--live">LIVE</span></div>
+                <b>Duka Online</b><small>Web · E-commerce</small>
+                <div class="proj__methods"><span>M-Pesa</span><span>Airtel</span><span>Card</span></div>
+              </div>
+              <div class="proj">
+                <div class="proj__top"><span class="m-logo">SR</span><span class="tag tag--sandbox">SANDBOX</span></div>
+                <b>Safari Rides</b><small>Mobile app · Mobility</small>
+                <div class="proj__methods"><span>Mixx by Yas</span><span>HaloPesa</span></div>
+              </div>
+              <div class="checklist">
+                <small>Go-live checklist</small>
+                <div class="progress"><i style="width:72%"></i></div>
+                <span>5 of 7 steps · Business verification next</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- API testing studio -->
+          <div class="phone phone--center reveal">
+            <div class="phone__notch"></div>
+            <div class="screen">
+              <div class="status"><span>9:41</span><span class="status__icons">▮▮▮ ◠ ▭</span></div>
+              <div class="scr-title"><h4>API Studio</h4><span class="tag tag--sandbox">SANDBOX</span></div>
+              <div class="req"><span class="method-tag">POST</span><span>/v1/payment-intents</span></div>
+              <div class="json"><span class="c">// body</span>
+{ <span class="s">"amount"</span>: <span class="n">25000</span>,
+  <span class="s">"currency"</span>: <span class="s">"TZS"</span>,
+  <span class="s">"payment_methods"</span>: [<span class="s">"mpesa"</span>] }</div>
+              <div class="scenario"><small>Simulate</small><div class="scenario__opts"><span class="is-on">Success</span><span>Timeout</span><span>Insufficient</span><span>Delayed callback</span></div></div>
+              <div class="send-btn">Send request ▸</div>
+              <div class="resp"><span class="tag tag--ok">201 Created</span><span class="muted">182 ms</span></div>
+              <div class="json json--resp">{ <span class="s">"id"</span>: <span class="s">"pi_8Kq2…a91"</span>,
+  <span class="s">"status"</span>: <span class="s">"requires_customer_action"</span> }</div>
+            </div>
+          </div>
+
+          <!-- Payment link -->
+          <div class="phone reveal">
+            <div class="phone__notch"></div>
+            <div class="screen">
+              <div class="status"><span>9:41</span><span class="status__icons">▮▮▮ ◠ ▭</span></div>
+              <div class="scr-title"><h4>Payment link</h4><span class="round-btn">↗</span></div>
+              <div class="link-amount"><small>Amount</small><strong>75,000 <em>TZS</em></strong><span>Tour deposit · reusable</span></div>
+              <div class="qr-big" aria-hidden="true"><svg viewBox="0 0 21 21"><path d="M0 0h7v7H0zM14 0h7v7h-7zM0 14h7v7H0z" fill="currentColor"/><path d="M1 1h5v5H1zM15 1h5v5h-5zM1 15h5v5H1z" fill="#fff"/><path d="M2 2h3v3H2zM16 2h3v3h-3zM2 16h3v3H2zM9 1h2v2H9zM8 4h3v2H8zM9 8h3v3H9zM14 9h2v2h-2zM17 9h3v2h-3zM8 13h2v3H8zM12 14h3v2h-3zM16 13h2v4h-2zM12 18h4v2h-4zM19 18h2v3h-2zM1 9h4v2H1zM5 11h2v2H5z" fill="currentColor"/><g transform="translate(7.8 7.8) scale(.06)"><rect width="90" height="90" rx="18" fill="#fff"/></g></svg></div>
+              <div class="share"><span>WhatsApp</span><span>SMS</span><span>Copy link</span></div>
+              <small class="link-url">pay.2kpay.co.tz/l/safari-deposit</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="features">
+          <div class="feature"><span class="ico">⌂</span><b>Home</b><p>Volume, success rates, pending payments and settlement status at a glance.</p></div>
+          <div class="feature"><span class="ico">▦</span><b>Projects</b><p>A separate project for each app, site, POS or ERP, with its own methods and team.</p></div>
+          <div class="feature"><span class="ico">⇄</span><b>Payments</b><p>Live monitoring, refunds, links, QR, invoices and reconciliation reports.</p></div>
+          <div class="feature"><span class="ico">&lt;/&gt;</span><b>Developers</b><p>Keys, webhooks, request logs, an API studio and an AI integration assistant.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ AI ASSISTANT ============ -->
+    <section class="section section--tint">
+      <div class="container split">
+        <div>
+          <span class="eyebrow">2K Intelligence</span>
+          <h2>An integration assistant that knows the docs</h2>
+          <p>Pick your stack and ask a question. The assistant writes integration code, explains errors and walks you through going live, in English or Swahili. It answers only from versioned 2kPay documentation and never sees your production keys.</p>
+          <ul class="checks">
+            <li>Generates backend routes and checkout code for your framework</li>
+            <li>Finds the cause of failed callbacks and errors from your request logs</li>
+            <li>Never moves money or changes production settings on its own</li>
+          </ul>
+        </div>
+        <div class="chat reveal">
+          <div class="chat__head"><img class="chat__mark" src="assets/img/2k-app-icon.webp" alt="" /><b>2K Assistant</b><span class="tag">Laravel</span></div>
+          <div class="bubble bubble--me">Why is my payment callback returning 401?</div>
+          <div class="bubble">Your endpoint is rejecting the signature. Check that you verify <code>2K-Signature</code> against the <b>raw</b> request body before JSON parsing, and that the timestamp is within 5 minutes.<div class="bubble__code">TwoK::webhooks()-&gt;verify($request-&gt;getContent(), $sig);</div></div>
+          <div class="bubble bubble--me">Nijenge malipo ya M-Pesa kwa Flutter</div>
+          <div class="chat__typing"><i></i><i></i><i></i></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PAYMENT METHODS ============ -->
+    <section class="section" id="methods">
+      <div class="container">
+        <header class="sec-head">
+          <span class="eyebrow">Payment methods</span>
+          <h2>Local and global methods, one standard response</h2>
+          <p>Choose the methods each project offers. Customers see only what's enabled for your business, their country and the order.</p>
+        </header>
+
+        <div class="methods">
+          <div class="mgroup reveal">
+            <h3>Mobile money</h3>
+            <ul>
+              <li>Vodacom M-Pesa<span class="st st--sandbox">Sandbox</span></li>
+              <li>Mixx by Yas<span class="st st--sandbox">Sandbox</span></li>
+              <li>Airtel Money<span class="st st--sandbox">Sandbox</span></li>
+              <li>HaloPesa<span class="st st--sandbox">Sandbox</span></li>
+              <li>T-Pesa<span class="st st--soon">Coming soon</span></li>
+              <li>AzamPesa<span class="st st--soon">Coming soon</span></li>
+            </ul>
+          </div>
+          <div class="mgroup reveal">
+            <h3>Cards &amp; wallets</h3>
+            <ul>
+              <li>Visa<span class="st st--sandbox">Sandbox</span></li>
+              <li>Mastercard<span class="st st--sandbox">Sandbox</span></li>
+              <li>UnionPay<span class="st st--soon">Coming soon</span></li>
+              <li>Apple Pay<span class="st st--soon">Coming soon</span></li>
+              <li>Google Pay<span class="st st--soon">Coming soon</span></li>
+            </ul>
+          </div>
+          <div class="mgroup reveal">
+            <h3>Banks</h3>
+            <ul>
+              <li>NMB · CRDB · NBC<span class="st st--soon">Coming soon</span></li>
+              <li>Stanbic · Absa<span class="st st--soon">Coming soon</span></li>
+              <li>Standard Chartered<span class="st st--soon">Coming soon</span></li>
+              <li>Equity · Exim<span class="st st--soon">Coming soon</span></li>
+            </ul>
+          </div>
+          <div class="mgroup reveal">
+            <h3>National &amp; regional rails</h3>
+            <ul>
+              <li>TIPS<span class="st st--soon">Coming soon</span></li>
+              <li>GePG<span class="st st--soon">Coming soon</span></li>
+              <li>TACH<span class="st st--soon">Coming soon</span></li>
+              <li>National QR<span class="st st--soon">Coming soon</span></li>
+              <li>PAPSS<span class="st st--soon">Coming soon</span></li>
+            </ul>
+          </div>
+        </div>
+        <p class="fineprint">“Sandbox” means you can test against our simulator today. Live processing for each method switches on only after its partner agreement, licence and certified integration are complete.</p>
+      </div>
+    </section>
+
+    <!-- ============ HOW IT WORKS ============ -->
+    <section class="section section--tint">
+      <div class="container">
+        <header class="sec-head sec-head--center">
+          <span class="eyebrow">Getting started</span>
+          <h2>From sign-up to first test payment in minutes</h2>
+        </header>
+        <ol class="steps">
+          <li class="reveal"><span class="steps__n">01</span><b>Create an account</b><p>Sign up as an individual developer or an organisation. Sandbox use needs no business documents.</p></li>
+          <li class="reveal"><span class="steps__n">02</span><b>Create a project</b><p>Register your app, site, POS or ERP and choose its payment methods and services.</p></li>
+          <li class="reveal"><span class="steps__n">03</span><b>Test in the sandbox</b><p>Get test keys, simulate success, failure and timeout scenarios, and check your webhooks.</p></li>
+          <li class="reveal"><span class="steps__n">04</span><b>Go live</b><p>Submit business verification. Each method switches on as soon as it's approved.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ TRUST ============ -->
+    <section class="section">
+      <div class="container">
+        <header class="sec-head">
+          <span class="eyebrow">Security &amp; reliability</span>
+          <h2>Built like financial infrastructure, because it is</h2>
+        </header>
+        <div class="trust">
+          <div class="trust__item reveal"><b>Double-entry ledger</b><p>Immutable, balanced journal entries in integer minor units. Corrections are reversals, never edits.</p></div>
+          <div class="trust__item reveal"><b>Effective-once processing</b><p>Idempotency keys, deduplication and a transactional outbox, so a timeout never becomes a double charge.</p></div>
+          <div class="trust__item reveal"><b>Minimal PCI scope</b><p>Card data goes through hosted fields with our acquiring partners. We never store CVVs and never collect mobile money PINs.</p></div>
+          <div class="trust__item reveal"><b>Scoped credentials</b><p>Publishable and secret keys, IP allowlists, rotation and short-lived client tokens for mobile checkout.</p></div>
+          <div class="trust__item reveal"><b>Fraud &amp; risk controls</b><p>Velocity limits, device risk checks, sanctions screening and maker-checker approval for payouts.</p></div>
+          <div class="trust__item reveal"><b>Regulatory activation gates</b><p>Each service in each country goes live only with the required approvals in place.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PRICING ============ -->
+    <section class="section section--tint" id="pricing">
+      <div class="container">
+        <header class="sec-head sec-head--center">
+          <span class="eyebrow">Pricing</span>
+          <h2>Simple, transparent pricing</h2>
+          <p>Build and test free. You see your rates before any service goes live, and they're never hidden in the settlement.</p>
+        </header>
+        <div class="plans">
+          <div class="plan reveal">
+            <span class="plan__name">Sandbox</span>
+            <div class="plan__price">Free</div>
+            <p>For developers building and testing.</p>
+            <ul class="checks"><li>Unlimited projects</li><li>All simulated providers</li><li>API studio &amp; webhooks</li><li>AI integration assistant</li></ul>
+            <a class="btn btn--outline" href="#get-started">Start building</a>
+          </div>
+          <div class="plan plan--featured reveal">
+            <span class="plan__name">Business</span>
+            <div class="plan__price">Pay per transaction</div>
+            <p>No setup fee. Rates by payment method, shown before activation.</p>
+            <ul class="checks checks--light"><li>Live mobile money, cards &amp; banks</li><li>Payment links, QR &amp; invoicing</li><li>Scheduled settlements</li><li>Reconciliation reports</li></ul>
+            <a class="btn btn--light" href="#get-started">Get started</a>
+          </div>
+          <div class="plan reveal">
+            <span class="plan__name">Enterprise</span>
+            <div class="plan__price">Custom</div>
+            <p>For high volumes, marketplaces and institutions.</p>
+            <ul class="checks"><li>Volume pricing</li><li>Split payments &amp; payouts</li><li>Custom routing &amp; SLAs</li><li>Dedicated support</li></ul>
+            <a class="btn btn--outline" href="#">Talk to sales</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FAQ ============ -->
+    <section class="section">
+      <div class="container faq-wrap">
+        <header class="sec-head">
+          <span class="eyebrow">FAQ</span>
+          <h2>Questions, answered</h2>
+        </header>
+        <div class="faq">
+          <details><summary>Do my customers need the 2kPay or Taifa app to pay?</summary><p>No. Customers pay through hosted checkout, a payment link or a QR code using their own mobile money, card or bank. No download is needed.</p></details>
+          <details><summary>Do I need a registered business to start?</summary><p>Not for the sandbox. Anyone can build and test. Business verification is needed only when you request production access.</p></details>
+          <details><summary>Does 2kPay hold my money?</summary><p>No. Funds are moved and held by licensed financial partners. 2kPay provides the technology for orchestration, ledgering, reconciliation and reporting.</p></details>
+          <details><summary>How is 2kPay related to Taifa?</summary><p>2kPay is built by The Next Technology Company Limited, which also builds the Taifa ecosystem. It runs as an independent, neutral platform, and Taifa's competitors can use it on equal terms. Merchant data is never shared with other Taifa services without lawful, contractual authorisation.</p></details>
+          <details><summary>Which countries are supported?</summary><p>Tanzania first, followed by Kenya, Uganda, Rwanda and Burundi. Each country launches only after its own regulatory approvals.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CTA ============ -->
+    <section class="cta" id="get-started">
+      <div class="container cta__inner">
+        <img class="cta__mark" src="assets/img/2k-app-icon.webp" alt="" />
+        <h2>Start accepting payments the simple way.</h2>
+        <p>Get sandbox keys in minutes and go live when you're ready.</p>
+        <div class="hero__cta hero__cta--center">
+          <a class="btn btn--light btn--lg" href="#">Create free account</a>
+          <a class="btn btn--ghost-light btn--lg" href="#">Download the app</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer">
+    <div class="container footer__grid">
+      <div class="footer__brand">
+        <a class="brand" href="#" aria-label="2kPay home"><img class="brand__mark" src="assets/img/2k-app-icon.webp" alt="" /><span class="brand__word">2kPay</span></a>
+        <p>One API. Every payment.</p>
+        <div class="footer__contact">
+          <a href="#">Contact support</a>
+          <a href="#">Talk to sales</a>
+        </div>
+      </div>
+      <div><h4>Products</h4><a href="#products">Checkout</a><a href="#products">Payment links &amp; QR</a><a href="#products">Invoicing</a><a href="#products">Payouts</a><a href="#products">Split payments</a><a href="#pricing">Pricing</a></div>
+      <div><h4>Developers</h4><a href="#developers">Documentation</a><a href="#developers">API reference</a><a href="#developers">SDKs</a><a href="#developers">Webhooks</a><a href="#">Status</a></div>
+      <div><h4>Company</h4><a href="#">About</a><a href="#">Trust &amp; security</a><a href="#">Careers</a><a href="#">Terms</a><a href="#">Privacy</a></div>
+    </div>
+    <div class="container footer__bottom">
+      <span>© <span data-year>2026</span> 2K Payment Gateway, a product of The Next Technology Company Limited. Part of the TAIFA ecosystem.</span>
+      <span class="muted-light">Payment services are provided with licensed financial partners. Availability varies by method and country.</span>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js" defer></script>
+</body>
+</html>

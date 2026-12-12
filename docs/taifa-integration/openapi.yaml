@@ -1,0 +1,696 @@
+openapi: 3.1.0
+info:
+  title: 2kPay Institutional Payments API (TAIFA integration contract)
+  version: 1.0.0
+  description: |
+    Server-to-server contract between TAIFA (customer experience) and 2kPay (payment execution).
+    This file describes what the 2kPay backend in this repository actually implements, verified by
+    backend/tests/Feature/InstitutionalTest.php. Capabilities that depend on unsigned partner
+    agreements return explicit errors (see "Externally blocked" in README.md); they are not faked.
+
+    Rules every client must follow:
+    - Call only from TAIFA's backend. Never ship a secret key in the mobile app or web frontend.
+    - Send `Idempotency-Key` on every POST that creates or moves money (required where marked).
+    - Amounts are integers in minor units of the currency (TZS has no minor unit: 70000 = TZS 70,000).
+    - Never mark an order paid from the client side. Use the webhook `payment.succeeded` or GET the intent.
+  contact:
+    name: The Next Technology Company Limited
+servers:
+  - url: https://api.2kpay.co.tz
+    description: Production (live keys, only after TAIFA live approval)
+  - url: http://127.0.0.1:8000
+    description: Local development (sandbox)
+security:
+  - secretKey: []
+tags:
+  - name: Payments
+  - name: Provider detection
+  - name: Payment instruments
+  - name: Merchants
+  - name: Financial records
+  - name: Cash
+  - name: Restricted
+
+paths:
+  /v1/institution:
+    get:
+      tags: [Merchants]
+      summary: The institutional client this key belongs to
+      operationId: getInstitution
+      responses:
+        '200': { description: Client, content: { application/json: { schema: { $ref: '#/components/schemas/InstitutionalClient' } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /v1/merchants:
+    get:
+      tags: [Merchants]
+      summary: List merchant subaccounts
+      operationId: listMerchants
+      x-scope: merchants:read
+      responses:
+        '200':
+          description: Merchants
+          content: { application/json: { schema: { type: object, properties: { object: { const: list }, data: { type: array, items: { $ref: '#/components/schemas/Merchant' } } } } } }
+    post:
+      tags: [Merchants]
+      summary: Register or update a merchant subaccount
+      description: Settlement destinations cannot be set through the API; 2kPay staff configure them after KYB.
+      operationId: upsertMerchant
+      x-scope: merchants:write
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKeyOptional' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [merchant_reference, name]
+              properties:
+                merchant_reference: { type: string, maxLength: 80, pattern: '^[A-Za-z0-9_.:-]+$', example: MERCHANT_001 }
+                name: { type: string, maxLength: 160 }
+                outlets: { type: array, items: { type: string, maxLength: 80 }, description: 'Allowed outlet references (tables, tills). Empty = any.' }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Merchant' } } } }
+        '200': { description: Updated, content: { application/json: { schema: { $ref: '#/components/schemas/Merchant' } } } }
+
+  /v1/payment-intents:
+    post:
+      tags: [Payments]
+      summary: Create a payment intent (TAIFA Express Scan & Pay, Wallet Tap & Pay, any module)
+      description: |
+        The institutional client is identified by the API key; `client_reference` is optional and, if sent,
+        must match. 2kPay validates the merchant, outlet, currency, per-payment and daily limits.
+        If an open intent already exists for the same merchant + order_reference and amount (QR rescan,
+        double tap, retry after a timeout) it is returned with status 200 instead of creating a new one.
+      operationId: createPaymentIntent
+      x-scope: payments:write
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreatePaymentIntent' }
+            example:
+              client_reference: TAIFA
+              source_module: TAIFA_EXPRESS
+              interaction_type: QR_SCAN
+              merchant_reference: MERCHANT_001
+              outlet_reference: TABLE_04
+              order_reference: INV_1024
+              amount: 70000
+              currency: TZS
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/PaymentIntent' } } } }
+        '200': { description: Existing open intent for the same order, content: { application/json: { schema: { $ref: '#/components/schemas/PaymentIntent' } } } }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    get:
+      tags: [Payments]
+      summary: List payment intents
+      operationId: listPaymentIntents
+      x-scope: payments:read
+      parameters:
+        - { name: status, in: query, schema: { type: string } }
+        - { name: reference, in: query, schema: { type: string }, description: Order reference }
+        - { $ref: '#/components/parameters/Limit' }
+        - { $ref: '#/components/parameters/StartingAfter' }
+      responses:
+        '200': { description: Page, content: { application/json: { schema: { $ref: '#/components/schemas/PaymentIntentList' } } } }
+
+  /v1/payment-intents/{id}:
+    get:
+      tags: [Payments]
+      summary: Retrieve the authoritative status of a payment
+      operationId: getPaymentIntent
+      x-scope: payments:read
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200': { description: Intent, content: { application/json: { schema: { $ref: '#/components/schemas/PaymentIntent' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /v1/payment-intents/{id}/confirm:
+    post:
+      tags: [Payments]
+      summary: Confirm with a mobile number (guest) or a linked payment instrument token (Tap & Pay)
+      description: |
+        Starts the collection with the provider. The response is normally `REQUIRES_AUTHORISATION`
+        with `next_action` (mobile money PIN prompt on the customer's phone, or a 3-D Secure redirect for cards).
+        `authorisation_reference` records the client's device authentication (Face ID, PIN, passkey) for audit.
+        It is never treated as the provider's financial authorisation. While an attempt is open, a second
+        confirm returns 409 `payment_in_progress`; nothing is re-routed to another provider automatically.
+      operationId: confirmPaymentIntent
+      x-scope: payments:write
+      parameters: [{ $ref: '#/components/parameters/Id' }, { $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                payment_method: { type: string, example: mpesa_tz, description: Required unless payment_instrument_token is sent }
+                phone: { type: string, example: '0754 123 456', description: Guest mobile money number (local or +255 format) }
+                payment_instrument_token: { type: string, example: pit_01m9..., description: Linked instrument; must belong to the intent's customer_reference }
+                authorisation_reference: { type: string, maxLength: 120 }
+            examples:
+              guest: { value: { payment_method: mpesa_tz, phone: '0754123456' } }
+              linked: { value: { payment_instrument_token: pit_01m939..., authorisation_reference: faceid_7f3a } }
+      responses:
+        '200': { description: Collection started, content: { application/json: { schema: { $ref: '#/components/schemas/PaymentIntent' } } } }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /v1/payment-intents/{id}/cancel:
+    post:
+      tags: [Payments]
+      summary: Cancel a payment that has not started a collection
+      operationId: cancelPaymentIntent
+      x-scope: payments:write
+      parameters: [{ $ref: '#/components/parameters/Id' }, { $ref: '#/components/parameters/IdempotencyKeyOptional' }]
+      responses:
+        '200': { description: Canceled, content: { application/json: { schema: { $ref: '#/components/schemas/PaymentIntent' } } } }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /v1/status:
+    get:
+      tags: [Payments]
+      summary: API and database health (no auth)
+      operationId: getStatus
+      security: []
+      responses: { '200': { description: Status } }
+
+  /v1/checkout-sessions:
+    post:
+      tags: [Payments]
+      summary: Create a hosted checkout session (payment page or link)
+      description: For PAYMENT_LINK journeys. TAIFA's own screens use payment intents directly.
+      operationId: createCheckoutSession
+      x-scope: payments:write
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKeyOptional' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                amount: { type: integer, minimum: 1 }
+                currency: { type: string, enum: [TZS] }
+                description: { type: string, maxLength: 500 }
+                allow_custom_amount: { type: boolean }
+                customer: { type: object, properties: { name: { type: string }, phone: { type: string }, email: { type: string } } }
+                line_items: { type: array, items: { type: object, required: [name, quantity, unit_price], properties: { name: { type: string }, quantity: { type: integer }, unit_price: { type: integer } } } }
+                redirect_url: { type: string, format: uri }
+                expires_in: { type: integer, minimum: 60, maximum: 604800 }
+                metadata: { type: object }
+      responses: { '201': { description: Session with url and short_code } }
+    get:
+      tags: [Payments]
+      summary: List checkout sessions
+      operationId: listCheckoutSessions
+      x-scope: payments:read
+      responses: { '200': { description: Page } }
+  /v1/checkout-sessions/{id}:
+    get:
+      tags: [Payments]
+      summary: Retrieve a checkout session
+      operationId: getCheckoutSession
+      x-scope: payments:read
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses: { '200': { description: Session } }
+  /v1/checkout-sessions/{id}/cancel:
+    post:
+      tags: [Payments]
+      summary: Cancel a checkout session
+      operationId: cancelCheckoutSession
+      x-scope: payments:write
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses: { '200': { description: Canceled } }
+
+  /v1/events:
+    get:
+      tags: [Payments]
+      summary: List events (reconcile missed webhooks)
+      operationId: listEvents
+      x-scope: events:read
+      parameters: [{ name: type, in: query, schema: { type: string } }, { $ref: '#/components/parameters/Limit' }, { $ref: '#/components/parameters/StartingAfter' }]
+      responses: { '200': { description: Page } }
+
+  /v1/payment-methods/lookup:
+    post:
+      tags: [Provider detection]
+      summary: Older alias of detect-provider (kept for existing merchants)
+      deprecated: true
+      operationId: lookupPhone
+      x-scope: payments:read
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [phone], properties: { phone: { type: string } } } } } }
+      responses: { '200': { description: Suggestion } }
+
+  /v1/payment-methods:
+    get:
+      tags: [Provider detection]
+      summary: Payment methods available to this client in this environment
+      operationId: listPaymentMethods
+      x-scope: payments:read
+      responses:
+        '200': { description: Methods }
+
+  /v1/payment-methods/detect-provider:
+    post:
+      tags: [Provider detection]
+      summary: Detect the mobile money provider for a number
+      description: |
+        Today this is a number-prefix HINT (`definitive: false`, `confidence: low`). Because of mobile number
+        portability, show the detected provider with a discreet way to change it. An authoritative operator
+        lookup needs an agreement with the operators or a portability database and is not available yet.
+      operationId: detectProvider
+      x-scope: payments:read
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [phone], properties: { phone: { type: string, example: '0754123456' } } } } }
+      responses:
+        '200': { description: Detection, content: { application/json: { schema: { $ref: '#/components/schemas/ProviderDetection' } } } }
+        '400': { $ref: '#/components/responses/Invalid' }
+
+  /v1/payment-instruments/link:
+    post:
+      tags: [Payment instruments]
+      summary: Link a mobile money account or card to a TAIFA customer
+      description: |
+        Sandbox: mobile money numbers and the published card tokens `tok_sandbox_visa`, `tok_sandbox_mastercard`.
+        Live: returns 403 `instrument_verification_unavailable` until provider verification/tokenisation is contracted.
+        Any card number or CVV field is rejected with 400 `raw_card_data_forbidden`.
+        `bank_account` returns 403 `instrument_type_unavailable` until a bank partner (e.g. NMB) is integrated.
+      operationId: linkInstrument
+      x-scope: instruments:write
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [customer_reference, type]
+              properties:
+                customer_reference: { type: string, maxLength: 120 }
+                type: { type: string, enum: [mobile_money, card, bank_account] }
+                phone: { type: string }
+                provider: { type: string, description: Optional; detected from the number if omitted }
+                card_token: { type: string, description: Acquirer token (sandbox test tokens only today) }
+      responses:
+        '201': { description: Linked, content: { application/json: { schema: { $ref: '#/components/schemas/PaymentInstrument' } } } }
+        '200': { description: Already linked, content: { application/json: { schema: { $ref: '#/components/schemas/PaymentInstrument' } } } }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /v1/payment-instruments/unlink:
+    post:
+      tags: [Payment instruments]
+      summary: Unlink an instrument (its stored account data is erased)
+      operationId: unlinkInstrument
+      x-scope: instruments:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [payment_instrument_token, customer_reference], properties: { payment_instrument_token: { type: string }, customer_reference: { type: string } } }
+      responses:
+        '200': { description: Unlinked, content: { application/json: { schema: { $ref: '#/components/schemas/PaymentInstrument' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /v1/customers/{customer}/payment-instruments:
+    get:
+      tags: [Payment instruments]
+      summary: Active instruments for the TAIFA Wallet carousel (masked only)
+      operationId: listCustomerInstruments
+      x-scope: instruments:read
+      parameters: [{ name: customer, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200':
+          description: Instruments
+          content: { application/json: { schema: { type: object, properties: { object: { const: list }, data: { type: array, items: { $ref: '#/components/schemas/PaymentInstrument' } } } } } }
+
+  /v1/refunds:
+    post:
+      tags: [Financial records]
+      summary: Refund a payment (full or partial)
+      operationId: createRefund
+      x-scope: refunds:write
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [payment_intent]
+              properties:
+                payment_intent: { type: string }
+                amount: { type: integer, minimum: 1, description: Defaults to the remaining refundable amount }
+                reason: { type: string, enum: [requested_by_customer, duplicate, fraudulent, other] }
+      responses:
+        '201': { description: Refund, content: { application/json: { schema: { $ref: '#/components/schemas/Refund' } } } }
+        '409': { $ref: '#/components/responses/Conflict' }
+    get:
+      tags: [Financial records]
+      summary: List refunds
+      operationId: listRefunds
+      x-scope: refunds:read
+      responses: { '200': { description: Page } }
+  /v1/refunds/{id}:
+    get:
+      tags: [Financial records]
+      summary: Retrieve a refund
+      operationId: getRefund
+      x-scope: refunds:read
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses: { '200': { description: Refund, content: { application/json: { schema: { $ref: '#/components/schemas/Refund' } } } } }
+
+  /v1/transactions:
+    get:
+      tags: [Financial records]
+      summary: Ledger-backed financial transactions (payments, refunds, settlements)
+      operationId: listTransactions
+      x-scope: transactions:read
+      parameters: [{ $ref: '#/components/parameters/Limit' }, { $ref: '#/components/parameters/StartingAfter' }]
+      responses:
+        '200':
+          description: Page
+          content: { application/json: { schema: { type: object, properties: { object: { const: list }, has_more: { type: boolean }, data: { type: array, items: { $ref: '#/components/schemas/Transaction' } } } } } }
+  /v1/transactions/{id}:
+    get:
+      tags: [Financial records]
+      summary: Retrieve a transaction
+      operationId: getTransaction
+      x-scope: transactions:read
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses: { '200': { description: Transaction, content: { application/json: { schema: { $ref: '#/components/schemas/Transaction' } } } } }
+
+  /v1/settlements:
+    get:
+      tags: [Financial records]
+      summary: Merchant settlements (status separate from payment status)
+      operationId: listSettlements
+      x-scope: settlements:read
+      parameters: [{ name: status, in: query, schema: { type: string, enum: [pending, completed, failed] } }, { $ref: '#/components/parameters/Limit' }]
+      responses: { '200': { description: Page } }
+  /v1/settlements/{id}:
+    get:
+      tags: [Financial records]
+      summary: Retrieve a settlement
+      operationId: getSettlement
+      x-scope: settlements:read
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses: { '200': { description: Settlement, content: { application/json: { schema: { $ref: '#/components/schemas/Settlement' } } } } }
+
+  /v1/cash-reports:
+    post:
+      tags: [Cash]
+      summary: Report cash the cashier confirmed (TAIFA Express "Pay with cash")
+      description: Informational only. Creates no payment intent, no ledger entry and no settlement.
+      operationId: reportCash
+      x-scope: cash:write
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [merchant_reference, order_reference, amount, currency, confirmed_by]
+              properties:
+                merchant_reference: { type: string }
+                order_reference: { type: string }
+                amount: { type: integer, minimum: 1 }
+                currency: { type: string, example: TZS }
+                confirmed_by: { type: string, example: 'cashier:amina' }
+                received_at: { type: string, format: date-time }
+      responses:
+        '201': { description: Recorded }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /v1/wallets/{id}/balance:
+    get:
+      tags: [Restricted]
+      summary: Wallet balance (restricted)
+      description: Returns 403 `capability_restricted` until the approved e-money / partner wallet model is active.
+      operationId: getWalletBalance
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses: { '403': { $ref: '#/components/responses/Forbidden' } }
+  /v1/wallets/{id}/transactions:
+    get:
+      tags: [Restricted]
+      summary: Wallet transactions (restricted)
+      operationId: getWalletTransactions
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses: { '403': { $ref: '#/components/responses/Forbidden' } }
+
+  /v1/events/{id}:
+    get:
+      tags: [Payments]
+      summary: Retrieve an event (use to re-verify a webhook)
+      operationId: getEvent
+      x-scope: events:read
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses: { '200': { description: Event, content: { application/json: { schema: { $ref: '#/components/schemas/Event' } } } } }
+
+  /v1/sandbox/payment-intents/{id}/simulate:
+    post:
+      tags: [Payments]
+      summary: Sandbox only - make the simulated provider send its signed callback
+      operationId: simulatePayment
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [outcome], properties: { outcome: { type: string, enum: [succeeded, failed, insufficient_funds, timeout] } } } } }
+      responses: { '200': { description: Updated intent } }
+
+webhooks:
+  payment-event:
+    post:
+      summary: Event delivery to TAIFA's registered endpoint
+      description: |
+        Headers: `2K-Signature: t=<unix>,v1=<hex hmac_sha256(endpoint_secret, "<t>.<raw body>")>` and `2K-Event-Id`.
+        Verify against the RAW body, reject timestamps older than 300 s, and store processed event ids
+        (deliveries are at-least-once and may arrive out of order). Retries back off exponentially
+        (1 min doubling, capped at 6 h) for up to 8 attempts, then the delivery is dead-lettered.
+        Event types: payment.created, payment.processing, payment.requires_action, payment.succeeded,
+        payment.failed, payment.expired, payment.canceled, payment.reconciliation_required,
+        refund.created, refund.completed, refund.failed, settlement.created, settlement.completed,
+        settlement.failed, cash.reported.
+      requestBody:
+        content: { application/json: { schema: { $ref: '#/components/schemas/Event' } } }
+      responses: { '2XX': { description: Acknowledged } }
+
+components:
+  securitySchemes:
+    secretKey:
+      type: http
+      scheme: bearer
+      description: 'Institutional secret key (sk_test_... / sk_live_...). Server-side only. Scoped; see x-scope on each operation.'
+  parameters:
+    Id: { name: id, in: path, required: true, schema: { type: string } }
+    IdempotencyKey: { name: Idempotency-Key, in: header, required: true, schema: { type: string, maxLength: 255 }, description: 'Same key + same body replays the first response (Idempotent-Replayed: true).' }
+    IdempotencyKeyOptional: { name: Idempotency-Key, in: header, required: false, schema: { type: string, maxLength: 255 } }
+    Limit: { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+    StartingAfter: { name: starting_after, in: query, schema: { type: string } }
+  responses:
+    Invalid: { description: Invalid request, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    Forbidden: { description: Not allowed or restricted capability, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    NotFound: { description: Not found (also returned for other clients' objects), content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    Conflict: { description: State conflict, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          required: [type, code, message]
+          properties:
+            type: { type: string, example: invalid_request_error }
+            code: { type: string, example: merchant_not_registered }
+            message: { type: string }
+            param: { type: string }
+            request_id: { type: string }
+    InstitutionalClient:
+      type: object
+      properties:
+        id: { type: string, example: ic_01m939hvbjmpfkaeg50bxe2kgs }
+        object: { const: institutional_client }
+        code: { type: string, example: TAIFA }
+        name: { type: string, example: TAIFA Super App }
+        organization: { type: string, example: The Next Technology Company Limited }
+        category: { type: string, example: enterprise }
+        integration_category: { type: string, example: first_party_api }
+        default_country: { type: string, example: TZ }
+        default_currency: { type: string, example: TZS }
+        status: { type: string, enum: [active, suspended] }
+        live_status: { type: string, enum: [sandbox, requested, approved, suspended] }
+        limits: { type: object, properties: { per_transaction_max: { type: integer }, daily_max: { type: integer } } }
+        rate_limit_per_minute: { type: integer }
+        livemode: { type: boolean }
+    Merchant:
+      type: object
+      properties:
+        id: { type: string }
+        object: { const: merchant }
+        merchant_reference: { type: string }
+        name: { type: string }
+        status: { type: string, enum: [active, suspended] }
+        outlets: { type: array, items: { type: string } }
+        settlement_configured: { type: boolean }
+        livemode: { type: boolean }
+    CreatePaymentIntent:
+      type: object
+      required: [amount, currency, source_module, interaction_type, merchant_reference, order_reference]
+      properties:
+        amount: { type: integer, minimum: 1, description: 'Authoritative amount from TAIFA''s server-side bill, minor units' }
+        currency: { type: string, example: TZS }
+        source_module:
+          type: string
+          enum: [TAIFA_EXPRESS, TAIFA_WALLET, WINGA_MARKETPLACE, FOOD, MOBILITY, BODA_TAXI, PUBLIC_TRANSPORT, LOGISTICS, TAIFA_BOOK, EVENTS, TOURISM, BILLS, TOLLS, MERCHANT_SUBSCRIPTIONS, OTHER]
+        interaction_type: { $ref: '#/components/schemas/InteractionType' }
+        merchant_reference: { type: string, maxLength: 80 }
+        outlet_reference: { type: string, maxLength: 80 }
+        order_reference: { type: string, maxLength: 120 }
+        customer_reference: { type: string, maxLength: 120, description: Required to pay with a linked instrument }
+        client_reference: { type: string, description: Optional; must equal the key's client code }
+        payment_methods: { type: array, items: { type: string }, description: Restrict allowed methods }
+        description: { type: string, maxLength: 255 }
+        customer: { type: object, properties: { phone: { type: string }, email: { type: string } } }
+        metadata: { type: object, maxProperties: 20 }
+        expires_in: { type: integer, minimum: 300, maximum: 86400, description: Seconds, default 1800 }
+    InteractionType:
+      type: string
+      description: The customer journey, not the rail. A TAP_PAY with a linked M-Pesa account has payment_method mpesa_tz.
+      enum: [QR_SCAN, TAP_PAY, IN_APP_CHECKOUT, WALLET_PAYMENT, MOBILE_MONEY, CARD_PAYMENT, PAYMENT_LINK]
+    LifecycleState:
+      type: string
+      description: |
+        Cross-system state. Mapping from `status`: requires_payment_method=REQUIRES_PAYMENT_METHOD,
+        requires_customer_action=REQUIRES_AUTHORISATION, processing/authorized=PROCESSING,
+        unknown_outcome/reconciliation_required=PENDING_CONFIRMATION, succeeded=SUCCEEDED, failed=FAILED,
+        canceled=CANCELLED, expired=EXPIRED, refunded=REFUNDED, partially_refunded=PARTIALLY_REFUNDED,
+        reversed=REVERSED, disputed=DISPUTED. A declined attempt returns the intent to
+        REQUIRES_PAYMENT_METHOD (with last_error) so the customer can try again.
+      enum: [REQUIRES_PAYMENT_METHOD, REQUIRES_AUTHORISATION, PROCESSING, PENDING_CONFIRMATION, SUCCEEDED, FAILED, CANCELLED, EXPIRED, REFUNDED, PARTIALLY_REFUNDED, REVERSED, DISPUTED]
+    PaymentIntent:
+      type: object
+      properties:
+        id: { type: string, example: pi_01m939r3hxgyym6zy0nxjc6rth }
+        object: { const: payment_intent }
+        amount: { type: integer }
+        amount_refunded: { type: integer }
+        currency: { type: string }
+        status: { type: string, description: 2kPay status (unchanged for existing integrations) }
+        lifecycle_state: { $ref: '#/components/schemas/LifecycleState' }
+        settlement_status: { type: string, enum: [unsettled, pending, completed, failed], description: Present once paid }
+        origin:
+          type: object
+          properties:
+            source_module: { type: string }
+            interaction_type: { $ref: '#/components/schemas/InteractionType' }
+            merchant_reference: { type: string }
+            outlet_reference: { type: string }
+            order_reference: { type: string }
+            customer_reference: { type: string }
+            payment_instrument: { type: string }
+        livemode: { type: boolean }
+        payment_methods: { type: array, items: { type: string } }
+        payment_method: { type: string }
+        reference: { type: string }
+        customer: { type: object, properties: { phone: { type: string }, email: { type: string } } }
+        fee: { type: integer }
+        last_error: { type: object, properties: { code: { type: string }, message: { type: string } } }
+        next_action:
+          type: object
+          properties:
+            type: { type: string, enum: [mobile_money_prompt, redirect] }
+            message: { type: string }
+            url: { type: string }
+        client_secret: { type: string, description: Only on creation }
+        expires_at: { type: integer }
+        succeeded_at: { type: integer }
+        created: { type: integer }
+    PaymentIntentList:
+      type: object
+      properties: { object: { const: list }, has_more: { type: boolean }, data: { type: array, items: { $ref: '#/components/schemas/PaymentIntent' } } }
+    ProviderDetection:
+      type: object
+      properties:
+        object: { const: provider_detection }
+        phone: { type: string, example: '+255754123456' }
+        provider: { type: [object, 'null'], properties: { id: { type: string }, name: { type: string } } }
+        detection_source: { type: string, enum: [number_prefix] }
+        confidence: { type: string, enum: [none, low] }
+        definitive: { type: boolean, const: false }
+        requires_confirmation: { type: boolean }
+        alternatives: { type: array, items: { type: object, properties: { id: { type: string }, name: { type: string } } } }
+    PaymentInstrument:
+      type: object
+      properties:
+        id: { type: string, description: The token TAIFA stores and sends as payment_instrument_token }
+        object: { const: payment_instrument }
+        customer_reference: { type: string }
+        type: { type: string, enum: [mobile_money, card, bank_account] }
+        provider: { type: string }
+        provider_name: { type: string }
+        masked: { type: string, example: '+255 714 ••• 218' }
+        brand: { type: string }
+        exp_month: { type: integer }
+        exp_year: { type: integer }
+        status: { type: string, enum: [active, unlinked] }
+        verification: { type: string, enum: [sandbox_verified, provider_verified] }
+        livemode: { type: boolean }
+    Refund:
+      type: object
+      properties:
+        id: { type: string }
+        object: { const: refund }
+        payment_intent: { type: string }
+        amount: { type: integer }
+        currency: { type: string }
+        status: { type: string, enum: [pending, succeeded, failed] }
+        reason: { type: string }
+    Transaction:
+      type: object
+      properties:
+        id: { type: string, example: txn_42 }
+        object: { const: transaction }
+        type: { type: string, enum: [payment, refund, settlement] }
+        source: { type: string }
+        description: { type: string }
+        entries:
+          type: array
+          items:
+            type: object
+            properties:
+              account: { type: string, enum: [provider_clearing, merchant_payable, fee_revenue] }
+              direction: { type: string, enum: [debit, credit] }
+              amount: { type: integer }
+              currency: { type: string }
+        posted_at: { type: integer }
+    Settlement:
+      type: object
+      properties:
+        id: { type: string }
+        object: { const: settlement }
+        merchant: { type: string }
+        currency: { type: string }
+        gross_amount: { type: integer }
+        fee_amount: { type: integer }
+        net_amount: { type: integer }
+        payment_count: { type: integer }
+        status: { type: string, enum: [pending, completed, failed] }
+        partner_reference: { type: string }
+        failure_reason: { type: string }
+    Event:
+      type: object
+      properties:
+        id: { type: string }
+        object: { const: event }
+        type: { type: string, example: payment.succeeded }
+        livemode: { type: boolean }
+        created: { type: integer }
+        data: { type: object, properties: { object: { type: object } } }
