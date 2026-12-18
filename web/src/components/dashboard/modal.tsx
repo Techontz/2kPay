@@ -13,7 +13,7 @@ export function Modal({ title, onClose, children, footer }: { title: string; onC
   return (
     <div className="fixed inset-0 z-50 grid place-items-center p-4" role="dialog" aria-modal="true" aria-label={title}>
       <div className="fade-in absolute inset-0 bg-ink/30" onClick={onClose} />
-      <div className="modal-in relative w-full max-w-[480px] rounded-[28px] bg-white shadow-float">
+      <div className="modal-in relative w-full max-w-[480px] rounded-2xl bg-white shadow-float">
         <div className="flex items-center justify-between px-7 pb-2 pt-6">
           <h2 className="text-[20px] font-medium tracking-[-0.02em] text-ink">{title}</h2>
           <button onClick={onClose} className="grid size-9 place-items-center rounded-full text-ink-3 hover:bg-line-2 hover:text-ink" aria-label="Close">

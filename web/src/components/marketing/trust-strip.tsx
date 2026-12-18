@@ -1,6 +1,6 @@
 "use client";
 
-import { FastForward, Plus, Puzzle } from "lucide-react";
+import { Plus } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
@@ -40,29 +40,20 @@ function useJson<T>(path: string) {
 /** Under the hero: two short promises, then the stats line and the brands we work with, scrolling (Quickpay-style). */
 export function TrustStrip() {
   return (
-    <>
-      <section className="bg-white px-5 pb-16 pt-32 sm:pb-20 sm:pt-44">
-        <div data-reveal="stagger" className="mx-auto grid max-w-[1100px] gap-8 sm:grid-cols-2 sm:gap-10">
-          <Promise icon={<FastForward size={52} strokeWidth={1.4} />} text="Get started in a few minutes" />
-          <Promise icon={<Puzzle size={50} strokeWidth={1.4} />} text="Accept all major payment methods" />
-        </div>
-      </section>
-
-      <section className="overflow-hidden bg-[#eeefef] py-20 sm:py-24">
-        <StatsLine />
-        <LogoMarquee />
-      </section>
-    </>
+    <section className="overflow-hidden bg-white py-8 sm:py-10">
+      <StatsLine />
+      <LogoMarquee />
+    </section>
   );
 }
 
 /** "1,000+ businesses use 2kPay and more than 10,000 payments processed", counting up into view. */
 function StatsLine() {
   const s = useJson<Stats>("/public/stats");
-  const big = "mx-1.5 inline-block align-baseline text-[34px] font-semibold tracking-[-0.035em] text-navy-950 tnum sm:text-[46px]";
+  const big = "mx-1.5 inline-block align-baseline text-[26px] font-semibold tracking-[-0.035em] text-navy-950 tnum sm:text-[32px]";
 
   return (
-    <p data-reveal className="mx-auto max-w-[1040px] px-5 text-center text-[19px] leading-[1.5] text-ink-2 sm:text-[24px]">
+    <p data-reveal className="mx-auto max-w-[1040px] px-5 text-center text-[16px] leading-[1.5] text-ink-2 sm:text-[19px]">
       {s ? (
         <>
           <span className={big}><CountUp to={s.businesses} />+</span>
@@ -111,7 +102,7 @@ function CountUp({ to }: { to: number }) {
   return <span ref={ref}>{(still ? to : n).toLocaleString("en-US")}</span>;
 }
 
-const circle = "grid size-[88px] shrink-0 place-items-center overflow-hidden rounded-full bg-white sm:size-[116px]";
+const circle = "grid size-[72px] shrink-0 place-items-center overflow-hidden rounded-full bg-paper sm:size-[94px]";
 
 function PartnerMark({ p }: { p: Partner }) {
   return p.logo_url ? (
@@ -145,7 +136,7 @@ function LogoMarquee() {
     <Link
       key="join"
       href="/register"
-      className="group grid size-[88px] shrink-0 place-items-center rounded-full border-2 border-dashed border-ink-4/60 text-center transition-colors hover:border-navy-950 sm:size-[116px]"
+      className="group grid size-[72px] shrink-0 place-items-center rounded-full border-2 border-dashed border-ink-4/60 text-center transition-colors hover:border-navy-950 sm:size-[94px]"
     >
       <span className="flex flex-col items-center gap-1.5 px-3 text-[12px] font-medium leading-tight text-ink-3 group-hover:text-navy-950 sm:text-[13px]">
         <Plus size={20} />
@@ -161,7 +152,7 @@ function LogoMarquee() {
     // Narrower strip with long fades at both ends (Quickpay-style); the mask fades the logos themselves.
     <div
       data-reveal
-      className="marquee relative mx-auto mt-12 max-w-[1100px] overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_22%,black_78%,transparent)] sm:mt-16"
+      className="marquee relative mx-auto mt-5 max-w-[1180px] overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_22%,black_78%,transparent)] sm:mt-5"
       style={{ ["--marquee-duration" as string]: "45s" }}
     >
       <div className="marquee-track flex w-max">
@@ -175,15 +166,6 @@ function LogoMarquee() {
           </ul>
         ))}
       </div>
-    </div>
-  );
-}
-
-function Promise({ icon, text }: { icon: React.ReactNode; text: string }) {
-  return (
-    <div className="flex items-center gap-6 sm:justify-center">
-      <span className="shrink-0 text-navy-950">{icon}</span>
-      <span className="text-[22px] font-semibold leading-snug tracking-[-0.02em] text-navy-950 sm:text-[26px]">{text}</span>
     </div>
   );
 }

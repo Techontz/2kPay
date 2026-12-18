@@ -37,7 +37,7 @@ export default function AssistantAdminPage() {
         <div className="space-y-3">
           {adding && <EntryEditor onDone={() => { setAdding(false); reload(); }} onCancel={() => setAdding(false)} />}
           {!data ? (
-            <Skeleton className="h-40 w-full rounded-[28px]" />
+            <Skeleton className="h-40 w-full rounded-2xl" />
           ) : data.data.length === 0 && !adding ? (
             <Card className="px-6 py-14 text-center text-[15px] text-ink-3">No knowledge yet. Add the answers your customers ask for most.</Card>
           ) : (

@@ -176,7 +176,7 @@ function Checkout({ co, setCo, code }: { co: PublicCheckout; setCo: (c: PublicCh
   if (co.state === "expired" || co.state === "cancelled") {
     return (
       <Shell livemode={co.livemode} t={t}>
-        <div className="rounded-[28px] bg-white pb-2">{header}<Closed title={co.state === "expired" ? t.expired : t.cancelled} body={t.closedBody} /></div>
+        <div className="rounded-2xl bg-white shadow-float ring-1 ring-line pb-2">{header}<Closed title={co.state === "expired" ? t.expired : t.cancelled} body={t.closedBody} /></div>
       </Shell>
     );
   }
@@ -184,7 +184,7 @@ function Checkout({ co, setCo, code }: { co: PublicCheckout; setCo: (c: PublicCh
   if (co.state === "paid") {
     return (
       <Shell livemode={co.livemode} t={t}>
-        <div className="rounded-[28px] bg-white pb-8 text-center">
+        <div className="rounded-2xl bg-white shadow-float ring-1 ring-line pb-8 text-center">
           {header}
           <div className="mx-auto mt-10 grid size-20 place-items-center rounded-full" style={{ background: brand, color: ink }}>
             <Check size={36} strokeWidth={2.6} />
@@ -205,7 +205,7 @@ function Checkout({ co, setCo, code }: { co: PublicCheckout; setCo: (c: PublicCh
   if (co.state === "awaiting_approval") {
     return (
       <Shell livemode={co.livemode} t={t}>
-        <div className="rounded-[28px] bg-white pb-8 text-center">
+        <div className="rounded-2xl bg-white shadow-float ring-1 ring-line pb-8 text-center">
           {header}
           <div className="relative mx-auto mt-10 grid size-24 place-items-center">
             <span className="absolute inset-0 animate-ping rounded-full opacity-20" style={{ background: brand }} />
@@ -238,7 +238,7 @@ function Checkout({ co, setCo, code }: { co: PublicCheckout; setCo: (c: PublicCh
 
   return (
     <Shell livemode={co.livemode} t={t}>
-      <div className="overflow-hidden rounded-[28px] bg-white">
+      <div className="overflow-hidden rounded-2xl bg-white shadow-float ring-1 ring-line">
         {header}
 
         <div className="px-6 pt-6">
@@ -306,7 +306,7 @@ function Checkout({ co, setCo, code }: { co: PublicCheckout; setCo: (c: PublicCh
                   key={m.key}
                   onClick={() => setMethod(m.key)}
                   aria-pressed={method === m.key}
-                  className={cx("flex items-center gap-2.5 rounded-[16px] p-2.5 text-left text-[14px] font-medium transition", method === m.key ? "ring-2 ring-ink" : "ring-1 ring-line hover:ring-ink-4")}
+                  className={cx("flex items-center gap-2.5 rounded-xl p-3 text-left text-[14px] font-medium transition", method === m.key ? "ring-2 ring-ink" : "ring-1 ring-line hover:ring-ink-4")}
                 >
                   <MethodMark method={m.key} size={30} />
                   {m.name}
@@ -353,7 +353,7 @@ function Closed({ title, body }: { title: string; body: string }) {
   );
 }
 
-const box = "h-12 w-full rounded-[14px] bg-paper px-4 text-[15px] text-ink outline-none ring-1 ring-transparent transition placeholder:text-ink-4 focus:bg-white focus:ring-2 focus:ring-ink";
+const box = "h-12 w-full rounded-[10px] bg-paper px-4 text-[15px] text-ink outline-none ring-1 ring-transparent transition placeholder:text-ink-4 focus:bg-white focus:ring-2 focus:ring-ink";
 
 function Input({ label, value, onChange, error, ...rest }: { label: string; value: string; onChange: (v: string) => void; error?: string | null } & Omit<React.ComponentProps<"input">, "onChange" | "value">) {
   return (

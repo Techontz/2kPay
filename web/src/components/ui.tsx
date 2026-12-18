@@ -30,7 +30,7 @@ const VARIANTS: Record<Variant, string> = {
 export function buttonClass(variant: Variant = "primary", size: "sm" | "md" | "lg" = "md") {
   const s = size === "sm" ? "h-8 px-3 text-[13px]" : size === "lg" ? "h-12 px-5 text-[15px]" : "h-10 px-4 text-sm";
   return cx(
-    "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-colors disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap",
+    "inline-flex items-center justify-center gap-2 rounded-[10px] font-semibold transition-colors disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap",
     s,
     VARIANTS[variant],
   );
@@ -45,7 +45,7 @@ export function ButtonLink({ variant = "primary", size = "md", className, ...pro
 }
 
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={cx("card-in rounded-[32px] bg-white", className)}>{children}</div>;
+  return <div className={cx("card-in rounded-2xl bg-white", className)}>{children}</div>;
 }
 
 type Tone = "good" | "warn" | "bad" | "neutral" | "info";
@@ -119,7 +119,7 @@ export function Field({ label, hint, error, children }: { label: string; hint?: 
 }
 
 export const inputClass =
-  "h-11 w-full rounded-full border border-line bg-white px-4 text-[15px] text-ink placeholder:text-ink-4 outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/10";
+  "h-11 w-full rounded-[10px] border border-line bg-white px-4 text-[15px] text-ink placeholder:text-ink-4 outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/10";
 
 /** Accessible on/off switch. */
 export function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {

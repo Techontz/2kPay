@@ -1,3 +1,4 @@
+import { Sculpture } from "./sculpture";
 import { ArrowRight, ArrowUpRight, Check, CornerDownRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -619,24 +620,25 @@ export function Pricing() {
     <section id="pricing" className="scroll-mt-24 bg-white pb-24 sm:pb-32">
       <div className={WRAP}>
         <div data-reveal="stagger" className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
-          <H2 className="max-w-[760px]">Free while you build, priced per payment when you go live</H2>
+          <H2 className="max-w-[760px]">Pay per transaction.</H2>
           <p className="max-w-[440px] text-[17px] leading-[1.55] text-ink-2">
-            We don&apos;t publish live rates until each provider agreement is signed. Your rate is set per method at activation, with no setup or monthly fees.
+            Test for free. We agree on rates for each payment method at activation. No setup or monthly fees.
           </p>
         </div>
-        <div data-reveal="stagger" className="mt-14 grid gap-4 lg:grid-cols-3">
+        <div data-reveal="stagger" className="pay-plans mt-14 grid gap-4 lg:grid-cols-3">
           {PLANS.map((p) => (
-            <div key={p.name} className={cx("lift flex flex-col rounded-[20px] p-8 sm:p-10", p.primary ? "bg-navy-900 text-white" : "bg-paper")}>
+            <div key={p.name} className={cx("group flex flex-col rounded-[28px] p-8 sm:p-10", p.primary ? "bg-[#f5f0ff] text-navy-900" : "bg-paper")}>
+              <Sculpture name={p.name} className="mb-5 w-24"/>
               <div className="flex items-center justify-between">
-                <h3 className="text-[16px] font-bold">{p.name}</h3>
-                <span className={cx("text-[13px]", p.primary ? "text-white/55" : "text-ink-3")}>{p.note}</span>
+                <h3 className="text-[18px] font-bold">{p.name}</h3>
+                <span className={cx("text-[13px]", p.primary ? "text-ink-2" : "text-ink-3")}>{p.note}</span>
               </div>
               <div className={cx("mt-8 text-[40px] font-bold leading-none tracking-[-0.04em]", !p.primary && "text-navy-900")}>{p.price}</div>
-              <p className={cx("mt-4 text-[15px] leading-[1.55]", p.primary ? "text-white/65" : "text-ink-2")}>{p.body}</p>
-              <ul className={cx("mt-8 space-y-3 border-t pt-8 text-[15px]", p.primary ? "border-white/15 text-white/85" : "border-line text-ink-2")}>
+              <p className={cx("mt-4 text-[15px] leading-[1.55]", p.primary ? "text-ink-2" : "text-ink-2")}>{p.body}</p>
+              <ul className={cx("mt-8 space-y-3 border-t pt-8 text-[15px]", p.primary ? "border-line text-ink-2" : "border-line text-ink-2")}>
                 {p.features.map((f) => (
                   <li key={f} className="flex gap-3">
-                    <Check size={17} strokeWidth={2.5} className={cx("mt-0.5 shrink-0", p.primary ? "text-ice" : "text-navy-900")} />
+                    <Check size={17} strokeWidth={2.5} className={cx("mt-0.5 shrink-0", p.primary ? "text-purple-700" : "text-navy-900")} />
                     {f}
                   </li>
                 ))}
@@ -645,7 +647,7 @@ export function Pricing() {
                 href={p.cta[1]}
                 className={cx(
                   "mt-10 inline-flex h-12 items-center justify-center rounded-full text-[15px] font-semibold transition-colors",
-                  p.primary ? "bg-ice text-navy-900 hover:bg-white" : "bg-navy-900 text-white hover:bg-navy-800",
+                  p.primary ? "bg-ice text-navy-900 hover:brightness-95" : "bg-white ring-1 ring-line hover:ring-purple-700",
                 )}
               >
                 {p.cta[0]}

@@ -1,6 +1,9 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { HeroPhones } from "./hero-phones";
+import { Hanken_Grotesk } from "next/font/google";
+import { PaymentTerminal } from "./payment-terminal";
+
+const heroFont = Hanken_Grotesk({ subsets: ["latin"] });
 
 /** Payment networks with their own artwork (public/brands, sources in SOURCES.txt). `bg` fills the circle when a logo has its own background. */
 const NETWORKS: { name: string; src: string; fit: number; bg?: string }[] = [
@@ -22,21 +25,21 @@ const COUNTRIES = [
 ] as const;
 
 /** One fixed size for every circle, so they stay perfect circles at every width. */
-const circle = "grid size-[42px] shrink-0 place-items-center overflow-hidden rounded-full bg-white min-[400px]:size-[46px] sm:size-[64px] lg:size-[66px]";
+const circle = "grid size-[min(10.5vw,42px)] shrink-0 place-items-center overflow-hidden rounded-full bg-white min-[400px]:size-[46px] sm:size-[64px] lg:size-[clamp(54px,5.35vw,66px)]";
 
 export function Hero() {
   return (
-    <section className="relative -mt-20 bg-ice pt-20">
-      <div className="mx-auto grid max-w-[1180px] items-center px-5 pt-10 sm:pt-14 lg:min-h-[calc(100svh-170px)] lg:grid-cols-[1fr_1.15fr] lg:gap-2 lg:pt-6">
+    <section className={`${heroFont.className} relative overflow-clip bg-ice`}>
+      <div className="mx-auto grid max-w-[1180px] items-center px-5 pt-10 sm:pt-14 lg:min-h-[calc(100svh-90px)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-8 pb-8 lg:py-12">
         <div className="relative z-10">
-          <h1 className="text-[52px] leading-[0.95] tracking-[-0.045em] text-navy-950 min-[400px]:text-[56px] sm:text-[80px] lg:text-[96px]">
+          <h1 className="text-[52px] leading-[0.95] tracking-[-0.045em] text-navy-950 min-[400px]:text-[56px] sm:text-[80px] lg:text-[clamp(80px,8vw,96px)]">
             <span className="rise block font-bold">Mobile</span>
             <span className="rise block font-bold" style={{ ["--rise-delay" as string]: 90 }}>Payments,</span>
             <span className="rise block font-light" style={{ ["--rise-delay" as string]: 180 }}>
               Made{" "}
               <span className="relative inline-block">
                 Easy.
-                {/* Hand-drawn underline, draws in on load (sasacompliance-style) */}
+                {/* Hand-drawn underline, draws in on load */}
                 <svg className="draw-line pointer-events-none absolute -bottom-[0.1em] left-[-2%] h-[0.22em] w-[104%] overflow-visible" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden>
                   <defs>
                     <linearGradient id="hero-underline" x1="0" x2="1" y1="0" y2="0">
@@ -53,7 +56,7 @@ export function Hero() {
             Mobile money and cards through one API, one dashboard and one checkout.
           </p>
 
-          <ul style={{ ["--rise-delay" as string]: 300 }} className="rise mt-6 flex items-center gap-1.5 sm:mt-8 sm:gap-2.5" aria-label="Supported payment methods">
+          <ul style={{ ["--rise-delay" as string]: 300 }} className="rise mt-6 flex items-center gap-1.5 sm:mt-8 sm:gap-2.5 lg:gap-2" aria-label="Supported payment methods">
             {NETWORKS.slice(0, SHOWN).map((n) => (
               <li key={n.name} title={n.name} className={circle} style={{ background: n.bg }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -65,7 +68,7 @@ export function Hero() {
                 +{NETWORKS.length - SHOWN}
               </button>
               {/* The rest, on hover or tap */}
-              <div className="pointer-events-none absolute right-0 top-full z-20 mt-2 w-max rounded-[16px] sm:left-1/2 sm:right-auto sm:-translate-x-1/2 bg-white p-2.5 opacity-0 shadow-[0_16px_40px_-16px_rgb(0_0_0/0.35)] transition-opacity group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100">
+              <div className="pointer-events-none absolute right-0 top-full z-20 mt-2 w-max rounded-[16px] bg-white p-2.5 opacity-0 shadow-[0_16px_40px_-16px_rgb(0_0_0/0.35)] transition-opacity group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100">
                 <ul className="space-y-1.5">
                   {NETWORKS.slice(SHOWN).map((n) => (
                     <li key={n.name} className="flex items-center gap-2.5 pr-2 text-[14px] font-medium text-navy-950">
@@ -94,23 +97,17 @@ export function Hero() {
           <div style={{ ["--rise-delay" as string]: 460 }} className="rise mt-6 flex flex-wrap items-center gap-3 sm:mt-8">
             <Link
               href="/register"
-              className="inline-flex h-12 items-center gap-2 rounded-full border-[1.5px] border-navy-950 px-7 text-[17px] font-medium text-navy-950 transition-colors hover:bg-navy-950 hover:text-ice"
+              className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-7 text-[17px] font-medium text-navy-950 transition-colors hover:bg-navy-950 hover:text-ice"
             >
               Get started <ArrowRight size={18} className="sm:hidden" />
             </Link>
-            <a href="#demo" className="px-3 text-[17px] font-medium text-navy-950 underline decoration-navy-950/30 underline-offset-4 hover:decoration-navy-950 sm:hidden">
+            <a href="#demo" className="px-3 text-[17px] font-medium text-navy-950 underline decoration-navy-950/30 underline-offset-4 hover:decoration-navy-950">
               Try a payment
             </a>
           </div>
         </div>
 
-        <div className="float-in relative mx-auto -mb-20 mt-6 w-full max-w-[420px] sm:-mb-24 sm:mt-8 sm:w-full sm:max-w-[540px] lg:-mb-20 lg:mt-0 lg:max-w-[min(660px,calc((100svh-170px)*0.833))] lg:self-end">
-          {/* Floor shadow falling onto the next section, drawn before the phones so they sit on top */}
-          <div className="pointer-events-none absolute -bottom-10 left-[12%] right-[6%] h-16 rounded-[50%] bg-black/30 blur-2xl" />
-          <div className="bob">
-            <HeroPhones />
-          </div>
-        </div>
+        <PaymentTerminal />
       </div>
     </section>
   );

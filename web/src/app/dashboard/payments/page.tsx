@@ -101,7 +101,7 @@ export default function PaymentsPage() {
 
       <div className="mb-2 flex flex-col gap-3 px-5 lg:flex-row lg:items-center lg:justify-between">
         <div className="-mx-1 flex overflow-x-auto px-1">
-          <div className="flex gap-1 rounded-full bg-[#f3f3ef] p-1">
+          <div className="flex gap-1 rounded-full bg-mist p-1">
             {TABS.map((t) => (
               <button
                 key={t.key}

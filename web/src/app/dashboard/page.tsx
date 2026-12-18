@@ -45,11 +45,27 @@ export default function OverviewPage() {
 
   return (
     <div className="space-y-4">
-      <GreetingCard name={user.name.split(" ")[0]} project={project.name} env={env} summary={summary} />
+      <GreetingCard name={user.name.split(" ")[0]} project={project.name} env={env} summary={summary}>
+        <div role="group" aria-label="Reporting period" className="flex w-fit rounded-xl border border-line bg-white p-1">
+          {PERIODS.map((period) => (
+            <button
+              key={period.days}
+              aria-pressed={days === period.days}
+              onClick={() => {
+                setDays(period.days);
+                setPicked(null);
+              }}
+              className="rounded-lg px-3 py-2 text-[13px] font-semibold text-ink-2 transition-colors hover:bg-canvas aria-pressed:bg-navy-950 aria-pressed:text-white"
+            >
+              {period.text}
+            </button>
+          ))}
+        </div>
+      </GreetingCard>
 
       <WeekStrip series={week} selected={day} onSelect={setPicked} currency={currency} />
 
-      <div className="grid items-start gap-4 lg:grid-cols-2 2xl:grid-cols-[1.25fr_1fr_0.9fr]">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2 2xl:grid-cols-[1.25fr_1fr_0.9fr]">
         <DayPayments date={day} payments={recent} currency={currency} />
 
         <Card i={3} className="space-y-6">
@@ -86,19 +102,9 @@ export default function OverviewPage() {
               { value: "healthy", label: "Healthy" },
             ]}
           />
-          <Chips
-            label="Period"
-            note={t ? `${number(t.payments)} payments` : undefined}
-            value={days}
-            onChange={(d) => {
-              setDays(d);
-              setPicked(null);
-            }}
-            options={PERIODS.map((p) => ({ value: p.days, label: p.text }))}
-          />
         </Card>
 
-        <div className="grid items-start gap-4 lg:col-span-2 lg:grid-cols-2 2xl:col-span-1 2xl:grid-cols-1">
+        <div className="grid grid-cols-1 items-start gap-4 lg:col-span-2 lg:grid-cols-2 2xl:col-span-1 2xl:grid-cols-1">
           <Card i={4}>
             <CardTitle count={checklist ? `${checklist.filter((c) => c.done).length}/${checklist.length}` : undefined}>{checklist ? "Coming up" : "You are live"}</CardTitle>
             {checklist ? (
@@ -206,40 +212,42 @@ function BarChart({ series, currency }: { series: Summary["series"]; currency: s
   const max = niceMax(Math.max(...bars.map((b) => b.volume), 1));
   const ticks = [1, 0.75, 0.5, 0.25, 0].map((f) => max * f);
 
+  const selected = bars[active];
   return (
-    <div className="flex gap-3">
-      <div className="flex h-[300px] flex-col justify-between pb-7 text-right text-[12px] text-ink-4 tnum">
-        {ticks.map((v) => <span key={v}>{compact(v)}</span>)}
-      </div>
-      <div className="relative min-w-0 flex-1">
-        <div className="absolute inset-x-0 top-[9px] h-[264px] border-l border-dashed border-line" aria-hidden>
-          {ticks.map((v, i) => <div key={v} className="absolute inset-x-0 border-t border-dashed border-line/80" style={{ top: `${(i / 4) * 100}%` }} />)}
+    <>
+      {selected && (
+        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2 text-sm text-ink-3">
+          <span>{selected.label} · {number(selected.count)} payments</span>
+          <strong className="text-base text-ink tnum">{money(selected.volume, currency)}</strong>
         </div>
-        <div className="relative flex h-[300px] items-stretch" onMouseLeave={() => setHover(null)}>
-          {bars.map((b, i) => {
-            const h = (b.volume / max) * 264;
-            return (
-              <div key={b.key} className="group relative flex flex-1 flex-col justify-end" onMouseEnter={() => setHover(i)}>
-                <div className="relative mx-[1px] border-x border-dashed border-line/60" style={{ height: 264 + 9, paddingTop: 9 }}>
-                  <div
-                    className={cx("absolute inset-x-0 bottom-0 border-t-[3px] transition-colors", i === active ? "border-[#9fd400] bg-[linear-gradient(180deg,#ecfba6,rgb(240_252_200/0.25))]" : "border-[#c6ea3c] bg-[linear-gradient(180deg,#f4fdd0,rgb(248_253_230/0.2))]")}
-                    style={{ height: Math.max(h, b.volume ? 3 : 0) }}
-                  />
-                  {i === active && b.volume > 0 && (
-                    <div className="pointer-events-none absolute left-1/2 z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-[18px] bg-navy-950 px-4 py-2 text-center" style={{ bottom: h + 10 }}>
-                      <div className="text-[11.5px] text-white/60">{b.label} · {number(b.count)} payments</div>
-                      <div className="text-[16px] font-semibold text-white tnum">{money(b.volume, currency)}</div>
-                      <span className="absolute -bottom-1 left-1/2 size-2.5 -translate-x-1/2 rotate-45 bg-navy-950" />
-                    </div>
-                  )}
-                </div>
-                <div className="mt-2 h-5 truncate text-center text-[12px] text-ink-3">{bars.length > 10 && i % 2 ? "" : b.label}</div>
-              </div>
-            );
-          })}
+      )}
+      <div className="flex gap-3">
+        <div className="flex h-[300px] flex-col justify-between pb-7 text-right text-[12px] text-ink-4 tnum">
+          {ticks.map((v) => <span key={v}>{compact(v)}</span>)}
+        </div>
+        <div className="relative min-w-0 flex-1">
+          <div className="absolute inset-x-0 top-[9px] h-[264px] border-l border-dashed border-line" aria-hidden>
+            {ticks.map((v, i) => <div key={v} className="absolute inset-x-0 border-t border-dashed border-line/80" style={{ top: `${(i / 4) * 100}%` }} />)}
+          </div>
+          <div className="relative flex h-[300px] items-stretch" onMouseLeave={() => setHover(null)}>
+            {bars.map((b, i) => {
+              const h = (b.volume / max) * 264;
+              return (
+                <button type="button" key={b.key} className="relative flex min-w-0 flex-1 flex-col justify-end" aria-label={b.label + ", " + money(b.volume, currency)} onClick={() => setHover(i)} onFocus={() => setHover(i)} onMouseEnter={() => setHover(i)}>
+                  <span className="relative mx-[1px] border-x border-dashed border-line/60" style={{ height: 264 + 9, paddingTop: 9 }}>
+                    <span
+                      className={cx("absolute inset-x-0 bottom-0 border-t-[3px] transition-colors", i === active ? "border-[#9fd400] bg-[linear-gradient(180deg,#ecfba6,rgb(240_252_200/0.25))]" : "border-[#c6ea3c] bg-[linear-gradient(180deg,#f4fdd0,rgb(248_253_230/0.2))]")}
+                      style={{ height: Math.max(h, b.volume ? 3 : 0) }}
+                    />
+                  </span>
+                  <span className="mt-2 h-5 truncate text-center text-[12px] text-ink-3">{bars.length > 10 && i % 2 ? "" : b.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
-    </div>
+    </>
   );
 }
 
@@ -254,12 +262,12 @@ function MethodsTable({ summary, currency }: { summary: Summary | null | undefin
   }, [summary, sort]);
 
   return (
-    <section className="rise-in rounded-[28px] bg-white p-6 ring-1 ring-black/[0.04] sm:p-7" style={{ ["--i" as string]: 6 }}>
+    <section className="rise-in rounded-2xl bg-white p-6 ring-1 ring-black/[0.04] sm:p-7" style={{ ["--i" as string]: 6 }}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-[20px] font-semibold tracking-[-0.03em] text-navy-950">By payment method</h2>
         <div className="flex gap-1.5">
           {(["volume", "rate"] as const).map((k) => (
-            <button key={k} onClick={() => setSort(k)} className={cx("inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-[13px] transition-colors", sort === k ? "bg-navy-950 text-white" : "bg-[#f1f5ee] text-ink-2 hover:text-ink")}>
+            <button key={k} onClick={() => setSort(k)} className={cx("inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-[13px] transition-colors", sort === k ? "bg-navy-950 text-white" : "bg-mist text-ink-2 hover:text-ink")}>
               {k === "volume" ? "Volume" : "Success rate"} <ArrowUpDown size={13} />
             </button>
           ))}

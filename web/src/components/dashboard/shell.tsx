@@ -1,15 +1,16 @@
 "use client";
 
-import { BookOpen, Code2, Inbox, FolderKanban, KeyRound, LayoutGrid, Link2, List, LogOut, Menu, Palette, PanelLeftClose, PanelLeftOpen, ScrollText, Settings, ShieldCheck, Webhook, X } from "lucide-react";
+import { ChevronRight, BookOpen, Code2, Inbox, FolderKanban, KeyRound, LayoutGrid, Link2, List, LogOut, Menu as MenuIcon, Palette, PanelLeftClose, PanelLeftOpen, ScrollText, Search, Settings, ShieldCheck, Webhook, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { Logo, cx } from "@/components/ui";
 import { api, session, type Project, type User } from "@/lib/api";
 import { Select } from "@/components/select";
 import { useHideOnScroll } from "@/lib/use-hide-on-scroll";
-import { GLASS_PANEL, LIQUID_GLASS_NAV, LiquidNav } from "@/components/dashboard/liquid-nav";
+import { dashboardArt, LiquidNav } from "@/components/dashboard/liquid-nav";
 
 type Env = "test" | "live";
 type Ctx = {
@@ -80,8 +81,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   const [navOpen, setNavOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const headerHidden = useHideOnScroll();
-  const [compactPref, setCompact] = useState(() => typeof window !== "undefined" && window.localStorage.getItem(COMPACT_KEY) === "1");
-  const compact = LIQUID_GLASS_NAV && compactPref;
+  const [compact, setCompact] = useState(() => typeof window !== "undefined" && window.localStorage.getItem(COMPACT_KEY) === "1");
   const toggleCompact = () =>
     setCompact((v) => {
       window.localStorage.setItem(COMPACT_KEY, v ? "0" : "1");
@@ -157,7 +157,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   const projectSelect = (
     <Select
       label="Project"
-      size="lg"
+      tone="frame"
       value={project?.id ?? ""}
       onChange={(v) => v && setProjectIdState(v)}
       options={projects.length ? projects.map((p) => ({ value: p.id, label: p.name })) : [{ value: "", label: "No projects yet" }]}
@@ -166,8 +166,8 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   );
 
   const modeToggle = (
-    <div className="flex h-12 items-center gap-3 rounded-full bg-white pl-5 pr-2 ring-1 ring-line" title={liveAllowed ? "Switch between test and live data" : "Live mode needs approval"}>
-      <span className="text-[13.5px] font-medium text-ink">{env === "test" ? "Test mode" : "Live"}</span>
+    <div className="flex h-11 items-center gap-3 rounded-full bg-white pl-4 pr-2" title={liveAllowed ? "Switch between test and live data" : "Live mode needs approval"}>
+      <span className="text-[13.5px] font-medium text-navy-950">{env === "test" ? "Test mode" : "Live"}</span>
       <button
         role="switch"
         aria-checked={env === "test"}
@@ -183,11 +183,13 @@ export function DashboardShell({ children }: { children: ReactNode }) {
 
   const academyActive = isActive("/dashboard/guides") && !pathname.startsWith("/dashboard/guides/developers");
 
+  const currentSection = SECTIONS.find((s) => s.items.some((i) => isActive(i.href)));
+
   const accountMenu = (
     <div className="relative">
       <button
         onClick={() => setMenuOpen((v) => !v)}
-        className="grid size-12 place-items-center rounded-full bg-ice text-[14px] font-semibold text-navy-950 ring-4 ring-white"
+        className="grid size-11 place-items-center rounded-full bg-navy-950 text-[14px] font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-950"
         aria-label="Account"
         aria-expanded={menuOpen}
       >
@@ -216,52 +218,22 @@ export function DashboardShell({ children }: { children: ReactNode }) {
 
   return (
     <DashboardContext.Provider value={ctx}>
-      <div className="min-h-dvh bg-[#efeee9]">
+      <div className="workspace merchant min-h-dvh bg-(--page)">
         {navOpen && (
-          <div className="fixed inset-0 z-40 lg:hidden">
-            <div className={cx("fade-in absolute inset-0 bg-ink/30", LIQUID_GLASS_NAV && "bg-ink/20")} onClick={() => setNavOpen(false)} />
-            <aside className={cx("slide-in-left absolute inset-y-3 left-3 flex w-[300px] flex-col rounded-[24px] p-4", LIQUID_GLASS_NAV ? "bg-white shadow-[0_24px_60px_-24px_rgb(20_20_20/0.3)]" : "bg-white shadow-float")}>
-              <div className="flex items-center justify-between px-1">
-                <Logo size={32} href="/dashboard" />
-                <button className="grid size-10 place-items-center rounded-full text-ink-3" onClick={() => setNavOpen(false)} aria-label="Close menu">
-                  <X size={18} />
+          <div className="fixed inset-0 z-[70] lg:hidden">
+            <div className="fade-in absolute inset-0 bg-navy-950/45" onClick={() => setNavOpen(false)} />
+            <aside className="studio-drawer slide-in-left absolute inset-y-0 left-0 flex w-[min(320px,calc(100vw-48px))] flex-col">
+              <div className="flex h-[68px] items-center justify-between pl-5 pr-3">
+                <span className="flex [&>a]:flex"><Logo size={34} href="/dashboard" /></span>
+                <button className="grid size-11 place-items-center rounded-full text-navy-950 hover:bg-navy-950/[0.07]" onClick={() => setNavOpen(false)} aria-label="Close menu">
+                  <X size={20} />
                 </button>
               </div>
-              <div className="mt-4">{projectSelect}</div>
-              {LIQUID_GLASS_NAV ? (
-                <div className="-mx-3 mt-2 flex min-h-0 flex-1 flex-col">
-                  <LiquidNav sections={SECTIONS} isActive={isActive} roomy onNavigate={() => setNavOpen(false)} />
-                  <div className="px-3">
-                    <Link href="/dashboard/guides" onClick={() => setNavOpen(false)} aria-current={academyActive ? "page" : undefined} className={cx("flex h-11 items-center gap-3 rounded-[12px] px-3 text-[14.5px] transition-colors", academyActive ? "bg-[#f1f1ed] font-medium text-navy-950" : "text-ink-3 hover:bg-[#f7f7f4] hover:text-navy-950")}>
-                      <BookOpen size={18} strokeWidth={1.7} /> 2kPay Academy
-                    </Link>
-                  </div>
-                </div>
-              ) : (
-                <nav className="mt-5 min-h-0 flex-1 space-y-4 overflow-y-auto" aria-label="Dashboard">
-                  {SECTIONS.map((sec) => (
-                    <div key={sec.label}>
-                      {sec.items.length > 1 && <div className="mb-1 px-4 text-[11.5px] font-semibold text-ink-4">{sec.label}</div>}
-                      {sec.items.map((n) => (
-                        <Link
-                          key={n.href}
-                          href={n.href}
-                          onClick={() => setNavOpen(false)}
-                          className={cx("flex h-11 items-center gap-3 rounded-full px-4 text-[14.5px]", isActive(n.href) ? "bg-navy-950 font-medium text-white" : "text-ink-2 hover:bg-paper")}
-                        >
-                          <n.icon size={17} /> {n.label}
-                        </Link>
-                      ))}
-                    </div>
-                  ))}
-                  <Link href="/dashboard/guides" onClick={() => setNavOpen(false)} className={cx("flex h-11 items-center gap-3 rounded-full px-4 text-[14.5px]", academyActive ? "bg-navy-950 text-white" : "text-ink-2 hover:bg-paper")}>
-                    <BookOpen size={17} /> 2kPay Academy
-                  </Link>
-                </nav>
-              )}
-              <div className="mt-3 space-y-2">
+              <div className="px-3 pb-1">{projectSelect}</div>
+              <Menu isActive={isActive} academyActive={academyActive} onNavigate={() => setNavOpen(false)} />
+              <div className="flex items-center gap-2 p-3 pt-1">
                 {modeToggle}
-                <button onClick={signOut} className={cx("flex h-11 w-full items-center justify-center gap-2 rounded-full text-[14px] text-ink-2", LIQUID_GLASS_NAV ? "bg-[#f4f4f0] hover:bg-[#edede8]" : "bg-paper")}>
+                <button onClick={signOut} className="flex h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-white text-[14px] font-medium text-navy-950">
                   <LogOut size={16} /> Sign out
                 </button>
               </div>
@@ -269,119 +241,38 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           </div>
         )}
 
-        {LIQUID_GLASS_NAV ? (
-          <>
-            {/* Logo card: same width and surface as the menu below; a square badge when the menu is compact */}
-            <Link
-              href="/dashboard"
-              aria-label="2kPay home"
-              title={compact ? "2kPay" : undefined}
-              className={cx(
-                "fixed left-4 top-4 z-30 hidden h-[60px] items-center gap-3 overflow-hidden whitespace-nowrap rounded-[20px] pl-3 transition-[width,transform,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#fbfbf9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-950/25 motion-reduce:transition-none lg:flex",
-                GLASS_PANEL,
-                compact ? "w-[60px] translate-x-3" : "w-[264px] translate-x-0",
-              )}
-            >
-              {/* The supplied icon, unaltered */}
-              <Image src="/brand/2k-icon.png" alt="" width={36} height={36} priority className="shrink-0" />
-              <span className={cx("leading-tight transition-opacity duration-150 motion-reduce:transition-none", compact ? "opacity-0" : "opacity-100")}>
-                <span className="block text-[16px] font-semibold tracking-[-0.02em] text-navy-950">2kPay</span>
-                <span className="block text-[12px] text-ink-4">Merchant dashboard</span>
-              </span>
-            </Link>
-            {/* Menu: flat white panel, quiet labels, one soft highlight that glides to the current page */}
-            <aside
-              className={cx(
-                "fixed bottom-4 left-4 top-[92px] z-30 hidden flex-col rounded-[24px] transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none lg:flex",
-                GLASS_PANEL,
-                compact ? "w-[84px]" : "w-[264px]",
-              )}
-            >
-              <LiquidNav sections={SECTIONS} isActive={isActive} compact={compact} />
-              <div className="space-y-px border-t border-line/70 p-3">
-                <Link
-                  href="/dashboard/guides"
-                  aria-current={academyActive ? "page" : undefined}
-                  title={compact ? "2kPay Academy" : undefined}
-                  className={cx(
-                    "flex h-9 items-center gap-3 overflow-hidden whitespace-nowrap rounded-[12px] text-[14px] transition-colors duration-150 motion-reduce:transition-none",
-                    compact ? "pl-[21px]" : "px-3",
-                    academyActive ? "bg-[#f1f1ed] font-medium text-navy-950" : "text-ink-3 hover:bg-[#f7f7f4] hover:text-navy-950",
-                  )}
-                >
-                  <BookOpen size={18} strokeWidth={academyActive ? 2 : 1.7} className="shrink-0" />
-                  <span className={cx("transition-opacity duration-150 motion-reduce:transition-none", compact ? "opacity-0" : "opacity-100")}>2kPay Academy</span>
-                </Link>
-                <button
-                  onClick={toggleCompact}
-                  aria-label={compact ? "Expand menu" : "Collapse menu"}
-                  aria-expanded={!compact}
-                  title={compact ? "Expand menu" : "Collapse menu"}
-                  className={cx(
-                    "flex h-9 w-full items-center gap-3 overflow-hidden whitespace-nowrap rounded-[12px] text-[14px] text-ink-4 transition-colors duration-150 hover:bg-[#f7f7f4] hover:text-navy-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-950/25 motion-reduce:transition-none",
-                    compact ? "pl-[21px]" : "px-3",
-                  )}
-                >
-                  {compact ? <PanelLeftOpen size={18} strokeWidth={1.7} className="shrink-0" /> : <PanelLeftClose size={18} strokeWidth={1.7} className="shrink-0" />}
-                  <span className={cx("transition-opacity duration-150 motion-reduce:transition-none", compact ? "opacity-0" : "opacity-100")}>Collapse</span>
-                </button>
-              </div>
-            </aside>
-          </>
-        ) : (
-          <>
-        {/* Left menu: white floating panel, grouped, black pill for the current page */}
-        {/* Logo sits on its own, on the page background, level with the top bar */}
-        <div className="fixed left-4 top-4 z-30 hidden h-[60px] w-[264px] items-center px-4 lg:flex">
-          <Logo size={40} href="/dashboard" />
-        </div>
-        <aside className="fixed bottom-4 left-4 top-[92px] z-30 hidden w-[264px] flex-col rounded-[32px] bg-white lg:flex">
-          <nav className="min-h-0 flex-1 space-y-3.5 overflow-y-auto px-3 pb-3 pt-3" aria-label="Dashboard">
-            {SECTIONS.map((sec) => (
-              <div key={sec.label}>
-                {sec.items.length > 1 && <div className="mb-1 px-4 text-[11px] font-semibold text-ink-4">{sec.label}</div>}
-                <div className="flex flex-col gap-0.5">
-                  {sec.items.map((n) => {
-                    const active = isActive(n.href);
-                    return (
-                      <Link
-                        key={n.href}
-                        href={n.href}
-                        aria-current={active ? "page" : undefined}
-                        className={cx("flex h-10 items-center gap-3 rounded-full px-4 text-[14px] transition-colors", active ? "bg-navy-950 font-medium text-white" : "text-ink-2 hover:bg-[#f3f3ef] hover:text-ink")}
-                      >
-                        <n.icon size={18} strokeWidth={active ? 2.2 : 1.8} /> {n.label}
-                      </Link>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
-          </nav>
-          <div className="p-3 pt-0">
-            <Link
-              href="/dashboard/guides"
-              className={cx("flex items-center gap-3 rounded-[22px] p-2.5 transition-colors", academyActive ? "bg-ice" : "bg-[#f3f3ef] hover:bg-[#ebebe5]")}
-            >
-              <span className="grid size-10 place-items-center rounded-full bg-navy-950 text-ice">
-                <BookOpen size={18} />
-              </span>
-              <span className="leading-tight">
-                <span className="block text-[14px] font-medium text-ink">2kPay Academy</span>
-                <span className="text-[12.5px] text-ink-3">Step-by-step guides</span>
-              </span>
-            </Link>
-          </div>
+        {/* The menu and the header share one colour and one 68px top row, so they read as a single frame. */}
+        <aside className="studio-rail fixed inset-y-0 left-0 z-30 hidden flex-col lg:flex" data-compact={compact}>
+          <Link href="/dashboard" aria-label="2kPay home" className="studio-brand">
+            <Image src="/brand/2k-icon.png" alt="" width={36} height={36} priority />
+            {!compact && <span>2kPay</span>}
+          </Link>
+          <Menu compact={compact} onExpand={toggleCompact} isActive={isActive} academyActive={academyActive} />
         </aside>
-          </>
-        )}
 
-        <div className={cx("px-3 pb-8 transition-[padding] duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:px-6 lg:pr-6", compact ? "lg:pl-[120px]" : "lg:pl-[300px]")}>
-          <header className={cx("sticky top-0 z-20 -mx-3 flex items-center gap-2 bg-[#efeee9]/90 px-3 py-4 backdrop-blur transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:-mx-6 sm:px-6 lg:-mr-6 lg:ml-0 lg:pl-0", headerHidden ? "-translate-y-full" : "translate-y-0")}>
-            <button className="grid size-11 place-items-center rounded-full bg-white text-ink lg:hidden" onClick={() => setNavOpen(true)} aria-label="Open menu">
-              <Menu size={19} />
+        <div className={cx("px-3 pb-8 transition-[padding] duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:px-6", compact ? "lg:pl-[108px]" : "lg:pl-[296px]")}>
+          <header
+            className={cx(
+              "studio-header sticky top-0 z-20 -mx-3 mb-5 flex h-[68px] items-center gap-2 px-3 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:-mx-6 sm:px-6 lg:translate-y-0 lg:pl-4",
+              headerHidden ? "-translate-y-[calc(100%+24px)]" : "translate-y-0",
+            )}
+          >
+            <div className="hidden items-center gap-1.5 text-[15px] tracking-[-0.01em] lg:flex">
+              <button type="button" onClick={toggleCompact} aria-label={compact ? "Expand menu" : "Collapse menu"} aria-expanded={!compact} className="grid size-11 place-items-center rounded-full text-navy-950 transition-colors hover:bg-navy-950/[0.07]">
+                {compact ? <PanelLeftOpen size={19} /> : <PanelLeftClose size={19} />}
+              </button>
+              {currentSection && currentSection.items.length > 1 && (
+                <>
+                  <span className="text-navy-950/70">{currentSection.label}</span>
+                  <ChevronRight size={14} className="text-navy-950/50" aria-hidden />
+                </>
+              )}
+              <span className="font-semibold text-navy-950">{academyActive ? "2kPay Academy" : currentSection?.items.find((i) => isActive(i.href))?.label}</span>
+            </div>
+            <button className="grid size-11 place-items-center rounded-full text-navy-950 hover:bg-navy-950/[0.07] lg:hidden" onClick={() => setNavOpen(true)} aria-label="Open menu">
+              <MenuIcon size={21} />
             </button>
-            <span className="lg:hidden">
+            <span className="flex lg:hidden [&>a]:flex">
               <Logo size={30} href="/dashboard" />
             </span>
             <div className="ml-auto flex items-center gap-2">
@@ -405,20 +296,25 @@ export function DashboardShell({ children }: { children: ReactNode }) {
 }
 
 export function PageHeader({ title, description, actions }: { title: string; description?: ReactNode; actions?: ReactNode }) {
+  const path = usePathname();
+  const art = dashboardArt(path);
   return (
-    <div className="mb-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-      <div>
-        <h1 className="text-[30px] font-semibold tracking-[-0.035em] text-navy-950 sm:text-[38px]">{title}</h1>
+    <div className="merchant-title mb-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      <div className="flex min-w-0 items-center gap-3 sm:gap-5">
+        <Image unoptimized src={`/sculptures/${art}.webp`} alt="" width={90} height={90} className="merchant-art size-16 shrink-0 sm:size-[90px]" />
+        <div>
+        <h1 className="text-[26px] font-bold tracking-[-0.04em] text-navy-950 sm:text-[32px]">{title}</h1>
         {description && <p className="mt-1 text-[14.5px] text-ink-3">{description}</p>}
       </div>
-      {actions && <div className="flex gap-2">{actions}</div>}
+      </div>
+      {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
     </div>
   );
 }
 
 export function EmptyState({ title, body, action, icon: Icon = Inbox }: { title: string; body: string; action?: ReactNode; icon?: typeof Inbox }) {
   return (
-    <div className="rounded-[32px] bg-white px-6 py-14 text-center">
+    <div className="rounded-2xl bg-white px-6 py-14 text-center">
       <span className="mx-auto mb-4 grid size-16 place-items-center rounded-full bg-ice text-navy-950">
         <Icon size={26} />
       </span>
@@ -431,4 +327,67 @@ export function EmptyState({ title, body, action, icon: Icon = Inbox }: { title:
 
 export function Skeleton({ className }: { className?: string }) {
   return <div className={cx("animate-pulse rounded-full bg-line-2", className)} />;
+}
+
+/** Search, pages and the Academy link. Shared by the desktop menu and the phone drawer. */
+function Menu({ isActive, academyActive, compact = false, onNavigate, onExpand }: { isActive: (href: string) => boolean; academyActive: boolean; compact?: boolean; onNavigate?: () => void; onExpand?: () => void }) {
+  const router = useRouter();
+  const input = useRef<HTMLInputElement>(null);
+  const [query, setQuery] = useState("");
+  const q = compact ? "" : query.trim().toLowerCase();
+  const sections = useMemo(
+    () =>
+      q
+        ? SECTIONS.map((s) => ({ ...s, items: s.label.toLowerCase().includes(q) ? s.items : s.items.filter((i) => i.label.toLowerCase().includes(q)) })).filter((s) => s.items.length)
+        : SECTIONS,
+    [q],
+  );
+
+  return (
+    <>
+      {compact ? (
+        // Same size and place as the search box, so nothing below moves when the menu collapses.
+        <button
+          type="button"
+          className="studio-search justify-center"
+          aria-label="Find a page"
+          title="Find a page"
+          onClick={() => {
+            if (onExpand) flushSync(onExpand);
+            input.current?.focus();
+          }}
+        >
+          <Search size={20} strokeWidth={1.75} aria-hidden />
+        </button>
+      ) : (
+        <form
+          role="search"
+          className="studio-search"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const first = q && sections[0]?.items[0];
+            if (!first) return;
+            router.push(first.href);
+            setQuery("");
+            onNavigate?.();
+          }}
+        >
+          <Search size={20} strokeWidth={1.75} aria-hidden />
+          <input ref={input} value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === "Escape" && setQuery("")} placeholder="Find a page" aria-label="Find a page" autoComplete="off" />
+        </form>
+      )}
+      {sections.length === 0 && <p className="px-6 pt-3 text-[14px] text-navy-950/75">No page with that name.</p>}
+      <LiquidNav sections={sections} isActive={isActive} compact={compact} onNavigate={onNavigate} />
+      <AcademyLink active={academyActive} compact={compact} onNavigate={onNavigate} />
+    </>
+  );
+}
+
+function AcademyLink({active,compact=false,onNavigate}:{active:boolean;compact?:boolean;onNavigate?:()=>void}) {
+  return (
+    <Link href="/dashboard/guides" onClick={onNavigate} className="studio-academy" aria-current={active?"page":undefined} aria-label="2kPay Academy" title={compact?"2kPay Academy":undefined}>
+      <BookOpen size={20} strokeWidth={1.75} aria-hidden="true" className="shrink-0" />
+      {!compact && <><span>2kPay Academy</span><ChevronRight size={16}/></>}
+    </Link>
+  );
 }

@@ -153,22 +153,22 @@ export function SandboxDemo() {
       </div>
 
       {/* Phone and event stream */}
-      <div className="relative grid gap-6 bg-navy-900 p-6 sm:p-10 md:grid-cols-[260px_1fr] lg:grid-cols-1 xl:grid-cols-[260px_1fr]">
+      <div className="relative grid gap-6 bg-[#f2effa] p-4 sm:p-10 md:grid-cols-[260px_1fr] lg:grid-cols-1 xl:grid-cols-[260px_1fr]">
         <Phone stage={stage} amount={amount} methodName={methodName} phone={phone} />
-        <div className="flex min-h-[260px] flex-col rounded-2xl bg-navy-950 ring-1 ring-white/10">
-          <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
-            <span className="font-mono text-[12px] text-white/50">sandbox · request log</span>
-            <span className="flex items-center gap-1.5 text-[11px] text-white/40">
-              <span className={cx("size-1.5 rounded-full", running ? "animate-pulse bg-ice" : "bg-white/30")} />
+        <div className="flex min-h-[260px] flex-col rounded-2xl bg-white shadow-sm">
+          <div className="flex items-center justify-between border-b border-black/10 px-4 py-3">
+            <span className="font-mono text-[12px] text-ink-2">sandbox · request log</span>
+            <span className="flex items-center gap-1.5 text-[11px] text-ink-2">
+              <span className={cx("size-1.5 rounded-full", running ? "animate-pulse bg-ice" : "bg-neutral-300")} />
               {running ? "live" : "idle"}
             </span>
           </div>
           <ol className="flex-1 space-y-1.5 overflow-hidden px-4 py-3 font-mono text-[12px] leading-[1.55]" aria-live="polite">
-            {log.length === 0 && <li className="text-white/35">Choose a method and press charge to watch the flow.</li>}
+            {log.length === 0 && <li className="text-ink-2">Choose a method and press charge to watch the flow.</li>}
             {log.map((l, i) => (
               <li key={i} className="flex gap-3">
-                <span className="w-[46px] shrink-0 text-white/30 tnum">{l.t}</span>
-                <span className={cx("[overflow-wrap:anywhere]", l.tone === "good" ? "text-[#7ee2b0]" : l.tone === "bad" ? "text-[#ff9b93]" : l.tone === "warn" ? "text-[#f5c76b]" : "text-white/80")}>{l.text}</span>
+                <span className="w-[46px] shrink-0 text-ink-2 tnum">{l.t}</span>
+                <span className={cx("[overflow-wrap:anywhere]", l.tone === "good" ? "text-[#08784e]" : l.tone === "bad" ? "text-[#be2130]" : l.tone === "warn" ? "text-[#854800]" : "text-ink-2")}>{l.text}</span>
               </li>
             ))}
           </ol>

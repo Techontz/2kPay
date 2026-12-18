@@ -47,7 +47,7 @@ export default function VerificationPage() {
     return (
       <>
         <PageHeader title="Verification" />
-        <Skeleton className="h-64 w-full rounded-[28px]" />
+        <Skeleton className="h-64 w-full rounded-2xl" />
       </>
     );
   }
@@ -63,7 +63,7 @@ export default function VerificationPage() {
       <PageHeader title="Verification" description="Tell us who you are and send your documents. Our team reviews every business by hand before live payments are switched on." />
       <StatusBanner state={state} />
 
-      <div className="mt-3 grid items-start gap-3 xl:grid-cols-[1fr_360px]">
+      <div className="mt-3 grid grid-cols-1 items-start gap-3 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-3">
           <Step n={1} title="Account type" done={!!state.organization.type}>
             <div className="grid gap-2 sm:grid-cols-2">
@@ -121,7 +121,7 @@ function StatusBanner({ state }: { state: State }) {
   }[state.status];
   const Icon = map.icon;
   return (
-    <div className={cx("flex items-start gap-4 rounded-[28px] p-6", map.tone)}>
+    <div className={cx("flex items-start gap-4 rounded-2xl p-6", map.tone)}>
       <span className="grid size-12 shrink-0 place-items-center rounded-full bg-navy-900 text-ice">
         <Icon size={22} />
       </span>
@@ -136,7 +136,7 @@ function StatusBanner({ state }: { state: State }) {
 
 function Step({ n, title, done, children }: { n: number; title: string; done: boolean; children: React.ReactNode }) {
   return (
-    <Card className="p-6 sm:p-7">
+    <Card className="p-4 sm:p-7">
       <div className="mb-4 flex items-center gap-3">
         <span className={cx("grid size-8 place-items-center rounded-full text-[13px] font-semibold", done ? "bg-ice text-navy-900" : "bg-paper text-ink-2")}>{done ? <Check size={15} strokeWidth={3} /> : n}</span>
         <h2 className="text-[20px] font-medium tracking-[-0.02em] text-ink">{title}</h2>
@@ -197,7 +197,7 @@ function DetailsForm({ orgId, state, disabled, onSaved }: { orgId: string; state
 
   return (
     <>
-      <div className="grid gap-4 sm:grid-cols-2">{fields.map(input)}</div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">{fields.map(input)}</div>
       {!disabled && (
         <div className="mt-5 flex items-center gap-3">
           <Button onClick={save} disabled={busy}>{busy ? "Saving…" : "Save details"}</Button>
@@ -283,7 +283,7 @@ function DocumentRow({ orgId, req, types, disabled, onChange }: { orgId: string;
       </div>
 
       {!disabled && replace && (
-        <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
+        <div className="mt-3 flex flex-col flex-wrap gap-2 sm:flex-row sm:items-center">
           {req.accepts.length > 1 && (
             <Select label="Document type" value={type} onChange={setType} options={req.accepts.map((a) => ({ value: a, label: types[a] }))} className="sm:w-52" />
           )}
@@ -348,7 +348,7 @@ function LimitsCard({ state }: { state: State }) {
     </div>
   );
   return (
-    <Card className="p-6 xl:sticky xl:top-4">
+    <Card className="p-6 xl:sticky xl:top-[88px]">
       <h2 className="text-[20px] font-medium tracking-[-0.02em] text-ink">Transaction limits</h2>
       <p className="mt-1 text-[13px] text-ink-3">
         {state.limits ? "Your live limits." : `Default limits for ${state.organization.type === "company" ? "registered companies" : "individuals"} once verified.`} Need more? Contact support.

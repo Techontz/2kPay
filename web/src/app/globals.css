@@ -237,6 +237,94 @@ body {
 @keyframes twok-ring { from { stroke-dashoffset: var(--c); } }
 @keyframes twok-bar { from { transform: scaleX(0); } }
 .motion .rise-in { animation: twok-rise 0.4s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 40ms); }
-.motion .pebble { animation: twok-fadein 0.5s var(--ease-out) both; animation-delay: calc(100ms + var(--i, 0) * 60ms); }
 .motion .ring-progress { animation: twok-ring 0.7s var(--ease-out) both; animation-delay: 120ms; }
 .motion .bar-grow { transform-origin: left; animation: twok-bar 0.6s var(--ease-out) both; animation-delay: 120ms; }
+
+.pay-home :is(h2, h3) { font-weight: 700; text-wrap: balance; }
+.pay-home h2 { letter-spacing: -.055em; }
+.pay-home p { letter-spacing: -.015em; }
+.pay-tile {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  color: var(--color-navy-950);
+  background: var(--color-ice);
+  border-radius: 14px;
+  box-shadow: 0 3px #9fd400;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pay-tile { transition: transform .5s cubic-bezier(.2,.9,.3,1.5); }
+  .pay-benefit:hover .pay-tile { transform: perspective(270px) translateY(-8px) rotateY(22deg) rotateZ(8deg); }
+  .pay-home a svg { transition: translate .3s; }
+  .pay-home a:hover svg { translate: 3px; }
+  @supports (animation-timeline: view()) {
+    .pay-display {
+      animation: pay-unfold linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 48%;
+    }
+  }
+}
+@keyframes pay-unfold {
+  from { transform: perspective(950px) rotateX(27deg) rotateY(-12deg) scale(.9); }
+  to { transform: perspective(950px) rotateX(0deg) rotateY(0deg) scale(1); }
+}
+
+.workspace :is(.card-in, section.rise-in, main .rounded-2xl.bg-white) {
+  box-shadow: 0 0 0 1px #1414140e, 0 2px 4px #14141404;
+}
+.workspace :is(h1, h2, h3) { text-wrap: balance; }
+.workspace table { font-variant-numeric: tabular-nums; }
+.workspace thead th {
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: .01em;
+}
+.workspace tbody tr { transition: background-color .15s; }
+.workspace tbody tr:hover { background-color: var(--color-paper); }
+.workspace :is(input, textarea, select):focus-visible { outline-color: var(--color-accent); }
+@media (max-width: 639px) {
+  .workspace :is(input, textarea, select) { font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .pay-handsets { view-timeline-name: --phones; }
+    .pay-handsets > div {
+      animation: handset-arrive linear both;
+      animation-timeline: --phones;
+      animation-range: entry 0% cover 46%;
+    }
+    .pay-handsets > div:nth-child(2) { animation-range: entry 8% cover 56%; }
+    .pay-mosaic {
+      animation: assemble linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 50%;
+    }
+    .pay-signup {
+      animation: open-panel linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 42%;
+    }
+    .pay-signup:focus-within { animation: none; }
+  }
+  .motion .pay-plans.is-in li { animation: feature-check .45s var(--ease-out) .28s backwards; }
+  .motion .pay-plans.is-in li:nth-child(2) { animation-delay: .36s; }
+  .motion .pay-plans.is-in li:nth-child(3) { animation-delay: .44s; }
+  .motion .pay-plans.is-in li:nth-child(n+4) { animation-delay: .52s; }
+}
+@keyframes handset-arrive { from { translate: 0 22%; } to { translate: 0 0; } }
+@keyframes assemble { from { scale: .87; } to { scale: 1; } }
+@keyframes open-panel {
+  from { clip-path: inset(0 8% round 44px); }
+  to { clip-path: inset(0 round 20px); }
+}
+@keyframes feature-check { from { opacity: 0; translate: 0 8px; } }
+@media (prefers-reduced-motion: reduce) {
+  .pay-home [data-reveal], .pay-home [data-reveal="stagger"] > * {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

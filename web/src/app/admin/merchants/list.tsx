@@ -29,7 +29,7 @@ export function MerchantList({ fixedStatus }: { fixedStatus?: string }) {
   const rows = useApi<{ data: MerchantRow[] }>("/admin/merchants", { status, q: query }).data?.data ?? null;
 
   return (
-    <div className="rounded-[28px] bg-white pt-3">
+    <div className="rounded-2xl bg-white pt-3">
       <div className="flex flex-col gap-3 px-5 pb-2 pt-3 sm:flex-row sm:items-center">
         <div className="mr-auto px-2 text-[14px] text-ink-3">{rows ? `${rows.length} ${rows.length === 1 ? "business" : "businesses"}` : ""}</div>
         {!fixedStatus && (
@@ -59,7 +59,7 @@ export function MerchantList({ fixedStatus }: { fixedStatus?: string }) {
               </tr>
             </thead>
             <tbody>
-              {rows.map((m, i) => {
+              {rows.map((m) => {
                 const cell = cx("border-b border-line/60");
                 return (
                   <tr key={m.id} className="group">

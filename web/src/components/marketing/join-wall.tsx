@@ -115,7 +115,7 @@ export function JoinWall() {
   return (
     <section ref={root} className={cx("relative overflow-hidden bg-white px-4 py-20 sm:py-28", visible && "in-view")} aria-labelledby="join-wall-title">
       <div data-reveal className="relative mx-auto max-w-[1180px]">
-        <ul className="grid grid-cols-6 gap-2.5 sm:grid-cols-12 sm:gap-3 lg:gap-5" aria-hidden>
+        <ul className="pay-mosaic grid grid-cols-6 gap-2.5 sm:grid-cols-12 sm:gap-3 lg:gap-5" aria-hidden>
           {tiles.map((t, i) => (
             // Phones: 6 columns x 8 rows (first 48 tiles). Larger screens: 12 x 5.
             <li key={i} className={cx("relative aspect-square", i >= 48 && "hidden sm:block")}>

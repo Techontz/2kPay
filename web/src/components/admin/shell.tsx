@@ -47,8 +47,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const active = (href: string) => (href === "/admin" ? pathname === href : pathname.startsWith(href));
 
   return (
-    <div className="min-h-dvh bg-[#f3f3f5]">
-      <aside className="fixed bottom-4 left-4 top-4 z-30 hidden w-[248px] flex-col rounded-[30px] bg-[#141414] p-3 text-white lg:flex">
+    <div className="workspace min-h-dvh bg-[#f3f3f5]">
+      <aside className="fixed bottom-4 left-4 top-4 z-30 hidden w-[248px] flex-col rounded-2xl bg-[#141414] p-3 text-white lg:flex">
         <div className="flex items-center gap-2.5 px-3 pb-6 pt-3">
           <Image src="/brand/2k-icon.png" alt="2K" width={38} height={38} priority />
           <span className="text-[17px] font-semibold">2kPay</span>

@@ -16,7 +16,7 @@ const LIVE: Record<Project["live_status"], [string, "neutral" | "warn" | "good" 
   suspended: ["Suspended", "bad"],
 };
 
-const PROJECT_TONES = ["bg-white", "bg-[#c4e9ee]", "bg-[#dcf6e4]", "bg-[#ffe9d6]"];
+const PROJECT_TONES = ["bg-white", "bg-[#f5f0ff]", "bg-ice-2", "bg-mist"];
 
 export default function ProjectsPage() {
   const { projects, project, setProjectId, reload } = useDashboard();
@@ -41,7 +41,7 @@ export default function ProjectsPage() {
           return (
             <button key={p.id} onClick={() => setProjectId(p.id)} className="text-left">
               {/* Selected project is the lime card; the others cycle through the dashboard palette */}
-              <div className={cx("flex h-full min-h-[210px] flex-col rounded-[28px] p-6 transition-[filter] hover:brightness-[0.98]", current ? "bg-ice" : PROJECT_TONES[i % PROJECT_TONES.length])}>
+              <div className={cx("flex h-full min-h-[210px] flex-col rounded-2xl p-6 transition-[filter] hover:brightness-[0.98]", current ? "bg-ice" : PROJECT_TONES[i % PROJECT_TONES.length])}>
                 <div className="flex items-start justify-between gap-3">
                   <span className="grid size-12 place-items-center rounded-full bg-white text-[15px] font-semibold text-navy-950">
                     {p.name.split(" ").map((s) => s[0]).slice(0, 2).join("").toUpperCase()}

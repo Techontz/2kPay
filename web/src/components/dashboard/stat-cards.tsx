@@ -12,7 +12,7 @@ export const TONES = {
   mint: { card: "bg-[#dcf6e4]", icon: "bg-white text-[#0f7b4b]", sub: "text-navy-950/60" },
   peach: { card: "bg-[#ffe9d6]", icon: "bg-white text-[#a24b06]", sub: "text-navy-950/60" },
   rose: { card: "bg-[#ffe1df]", icon: "bg-white text-[#c0322a]", sub: "text-navy-950/60" },
-  white: { card: "bg-white", icon: "bg-[#f1f5ee] text-navy-950", sub: "text-ink-3" },
+  white: { card: "bg-white", icon: "bg-mist text-navy-950", sub: "text-ink-3" },
   dark: { card: "bg-navy-950 text-white", icon: "bg-white/10 text-ice", sub: "text-white/60" },
 } as const;
 export type Tone = keyof typeof TONES;

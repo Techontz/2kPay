@@ -1,5 +1,6 @@
 "use client";
 
+import { LinkSculpture } from "./link-sculpture";
 import { Check, Link2, Pause, Play, Send } from "lucide-react";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
@@ -91,6 +92,11 @@ export function HowItWorks() {
     let raf = 0;
     let last = performance.now();
     const tick = (now: number) => {
+      if (stageBox.current?.contains(document.activeElement)) {
+        last = now;
+        raf = requestAnimationFrame(tick);
+        return;
+      }
       timeRef.current = (timeRef.current + (now - last)) % TOTAL;
       last = now;
       setTime(timeRef.current);
@@ -103,15 +109,15 @@ export function HowItWorks() {
   const jump = useCallback(
     (i: number) => {
       // With reduced motion, jump to the end of the chapter so the finished state shows.
-      timeRef.current = STARTS[i] + (still ? SCENES[i].dur - 1 : 1);
+      timeRef.current = STARTS[i] + (still || userPaused ? SCENES[i].dur - 1 : 1);
       setTime(timeRef.current);
     },
-    [still],
+    [still, userPaused],
   );
 
   const idx = STARTS.findLastIndex((s) => time >= s);
   const scene = SCENES[idx];
-  const t = time - STARTS[idx];
+  const t = still ? scene.dur - 1 : time - STARTS[idx];
 
   return (
     <section ref={root} id="how-it-works" className={cx("relative scroll-mt-24 overflow-hidden bg-white px-4 pb-24 pt-20 sm:pb-32 sm:pt-28", visible && "in-view")}>
@@ -131,9 +137,10 @@ export function HowItWorks() {
 
       <div data-reveal className="mx-auto mt-12 max-w-[1040px] sm:mt-16">
         {/* Stage */}
-        <div ref={stageBox} className="relative overflow-hidden rounded-[20px] bg-navy-950 shadow-[0_40px_90px_-40px_rgb(20_20_20/0.55)] ring-1 ring-black/5" style={{ aspectRatio: `${W} / ${H}` }}>
-          <div className="absolute left-0 top-0 origin-top-left" style={{ width: W, height: H, transform: `scale(${scale})` }} aria-hidden>
-            <Backdrop id={scene.id} />
+        <div ref={stageBox} className="relative overflow-hidden rounded-[32px] bg-[#f7f6fa]" style={{ aspectRatio: `${W} / ${H}` }}>
+          <div className="absolute left-0 top-0 origin-top-left" style={{ width: W, height: H, transform: `scale(${scale})` }} aria-hidden={scene.id !== "outro"}>
+            <div className="absolute inset-0" style={{ background: "radial-gradient(ellipse at 77% 10%, #fff 0%, transparent 56%), linear-gradient(130deg,#f8f9fc,#eee8fb 62%,#f6f6fa)" }} />
+            {(scene.id === "intro" || scene.id === "create") && <LinkSculpture compact={c} intro={scene.id === "intro"} time={still ? 0 : time}/>}
             {scene.id === "intro" && <Intro t={t} c={c} />}
             {scene.id === "create" && <Create t={t} c={c} />}
             {scene.id === "share" && <Share t={t} c={c} />}
@@ -141,7 +148,7 @@ export function HowItWorks() {
             {scene.id === "paid" && <Paid t={t} c={c} />}
             {scene.id === "outro" && <Outro t={t} c={c} />}
             {/* Soft cross-fade between chapters */}
-            <div className="pointer-events-none absolute inset-0 bg-navy-950" style={{ opacity: 1 - p(t, 0, 350) }} />
+            <div className="pointer-events-none absolute inset-0 bg-[#f6f5fa]" style={{ opacity: 1 - p(t, 0, 350) }} />
           </div>
           <p className="sr-only" aria-live="polite">Chapter {idx + 1} of {SCENES.length}: {scene.label}</p>
         </div>
@@ -162,9 +169,9 @@ export function HowItWorks() {
               const fill = i < idx ? 1 : i === idx ? t / s.dur : 0;
               return (
                 <li key={s.id}>
-                  <button type="button" onClick={() => jump(i)} className="group block w-full text-left" aria-current={i === idx ? "step" : undefined}>
+                  <button type="button" aria-label={s.label} onClick={() => jump(i)} className="group block w-full py-2 text-left" aria-current={i === idx ? "step" : undefined}>
                     <span className="block h-1.5 overflow-hidden rounded-full bg-line">
-                      <span className="block h-full rounded-full bg-navy-950" style={{ width: `${fill * 100}%` }} />
+                      <span className="block h-full rounded-full bg-purple-700" style={{ width: `${fill * 100}%` }} />
                     </span>
                     <span className={cx("mt-2 hidden truncate text-[12.5px] transition-colors sm:block", i === idx ? "font-medium text-navy-950" : "text-ink-4 group-hover:text-ink-2")}>{s.label}</span>
                   </button>
@@ -181,26 +188,16 @@ export function HowItWorks() {
 
 /* ---------------------------------------------------------------- scenes */
 
-function Backdrop({ id }: { id: string }) {
-  const light = id === "create" || id === "paid";
-  return (
-    <div className={cx("absolute inset-0", light ? "bg-[#eeefef]" : "bg-[#151515]")}>
-    </div>
-  );
-}
-
 function Intro({ t, c }: { t: number; c: boolean }) {
   return (
     <div className="absolute inset-0 grid place-items-center text-center">
       <div>
-        <div className="mx-auto grid size-20 place-items-center" style={{ ...enter(t, 150, 700, 12), transform: `scale(${0.7 + 0.3 * p(t, 150, 850)})` }}>
-          <Image src="/brand/2k-icon.png" alt="" width={80} height={80} />
-        </div>
-        <div className={cx("mt-8 font-semibold", c ? "text-[44px]" : "text-[54px]")} style={{ lineHeight: 1.05, letterSpacing: "-0.04em", color: "#fff" }}>
+        <div style={{height:c?200:180}} />
+        <div className={cx("mt-8 font-semibold", c ? "text-[44px]" : "text-[54px]")} style={{ lineHeight: 1.05, letterSpacing: "-0.04em", color: "#161519" }}>
           <span className="inline-block" style={enter(t, 600)}>Getting paid</span>{" "}
           <span className="inline-block" style={enter(t, 850)}>in Africa,</span>
         </div>
-        <div className="headline mt-1 text-[64px] leading-none text-ice" style={enter(t, 1300, 700, 24)}>
+        <div className="headline mt-1 text-[64px] leading-none text-purple-700" style={enter(t, 1300, 700, 24)}>
           made easy.
         </div>
       </div>
@@ -249,35 +246,34 @@ function Create({ t, c }: { t: number; c: boolean }) {
   const amount = typed(t, 2200, "18,000", 90);
   // Pointer travels to the button, clicks at 3900ms
   const k = p(t, 3000, 3800);
-  const [x0, y0, x1, y1] = c ? [330, 380, 150, 425] : [560, 330, 690, 402];
-  const px = x0 + (x1 - x0) * k;
-  const py = y0 + (y1 - y0) * k;
+  const px = 340 - 212*k;
+  const py = 190 + 94*k;
   const down = t > 3850 && t < 4050;
   const made = p(t, 4100, 4700);
   return (
     <>
-      <Window style={{ ...(c ? { left: 20, top: 90, width: 480, height: 470 } : { left: 120, top: 46, width: 720, height: 448 }), opacity: win, transform: `perspective(1400px) rotateX(${(1 - win) * 10}deg) translate3d(0, ${(1 - win) * 40}px, 0)` }}>
-        <div className="flex h-[412px]">
-          <div className={cx("w-[170px] border-r border-line bg-[#fafafa] p-4 text-[12.5px] text-ink-3", c && "hidden")}>
-            <div className="mb-4 flex items-center gap-2 text-[14px] font-semibold text-ink">
-              <Image src="/brand/2k-icon.png" alt="" width={22} height={22} /> 2kPay
-            </div>
-            {["Home", "Payments", "Payment links", "Customers", "Settings"].map((l) => (
-              <div key={l} className={cx("mb-1 rounded-full px-3 py-1.5", l === "Payment links" && "bg-ice font-medium text-navy-950")}>{l}</div>
-            ))}
-          </div>
-          <div className="flex-1 p-7">
-            <div className="text-[24px] font-semibold tracking-[-0.03em] text-ink">New payment link</div>
+      <div className="absolute tracking-tight" style={c ? {left:196,top:34,width:310} : {left:68,top:300,width:330}}>
+        <div className="text-[15px] font-semibold text-purple-700">Step 1</div>
+        <h3 className={cx("font-bold leading-[1.02] tracking-[-.05em]",c?"text-[32px]":"mt-3 text-[48px]")}>Create a payment link.</h3>
+        {!c && <p className="mt-4 text-[18px] text-ink-2">Add an item and set the price. Your link is ready to share.</p>}
+      </div>
+      <div className="absolute rounded-[28px] border border-white bg-white/95 p-8" style={{
+        left:c?36:454, top:c?154:52,width:448,height:428,opacity:win,
+        boxShadow:"0 2px 2px #fff inset, 0 3px 0 #dedee9, 0 30px 60px -25px #34245255",
+        transformStyle:"preserve-3d",
+        transform:`perspective(1250px) rotateY(${c?0:-10+made*7}deg) rotateX(${3+12*(1-win)}deg) translateY(${(1-win)*50}px)`
+      }}>
+            <div className="flex items-center gap-3 text-[24px] font-bold tracking-tight"><Image src="/brand/2k-icon.png" alt="" width={32} height={32}/>New payment link</div>
             <div className="mt-5 grid gap-4">
               <Field label="What are you selling?" value={item} active={t > 1000 && t < 2100} />
               <Field label="Amount (TZS)" value={amount} active={t > 2200 && t < 3000} mono />
             </div>
             <div className="mt-6 flex items-center gap-3">
-              <span className={cx("inline-flex h-11 items-center gap-2 rounded-full px-6 text-[14px] font-semibold transition-colors", down ? "bg-navy-800 text-white" : "bg-navy-950 text-white")}>
+              <span className={cx("inline-flex h-11 items-center gap-2 rounded-full px-6 text-[14px] font-semibold w-full justify-center", down ? "bg-lime-300 scale-95" : "bg-ice text-ink")}>
                 <Link2 size={16} /> Create link
               </span>
             </div>
-            <div className="mt-5 flex items-center gap-3 rounded-[14px] bg-paper p-3.5" style={{ opacity: made, transform: `translate3d(0, ${(1 - made) * 10}px, 0)` }}>
+            <div className="mt-5 flex items-center gap-3 rounded-[18px] bg-white p-4 shadow-xl ring-1 ring-black/5" style={{ opacity: made, transform: `translate3d(0, ${(1 - made) * 20}px, ${made*50}px)` }}>
               <span className="grid size-9 place-items-center rounded-full bg-ice text-navy-950"><Check size={17} strokeWidth={2.6} /></span>
               <div className="min-w-0 flex-1 leading-tight">
                 <div className="text-[13px] font-semibold text-ink">Link ready to share</div>
@@ -285,11 +281,8 @@ function Create({ t, c }: { t: number; c: boolean }) {
               </div>
               <span className="rounded-full bg-navy-950 px-3 py-1 text-[11.5px] font-medium text-white" style={{ opacity: p(t, 5000, 5300) }}>Copied</span>
             </div>
-          </div>
-        </div>
-      </Window>
-      {c && <StepText t={t} n={1} title="Create a payment link" />}
-      {t > 2900 && <Pointer x={px} y={py} down={down} />}
+      {t > 2900 && t < 4300 && <Pointer x={px} y={py} down={down} />}
+      </div>
     </>
   );
 }
@@ -298,7 +291,7 @@ function Field({ label, value, active, mono }: { label: string; value: string; a
   return (
     <div>
       <div className="text-[12px] font-medium text-ink-2">{label}</div>
-      <div className={cx("mt-1.5 flex h-11 items-center rounded-full border px-4 text-[15px] text-ink", active ? "border-navy-950 ring-4 ring-ice/60" : "border-line", mono && "tnum")}>
+      <div className={cx("mt-1.5 flex h-11 items-center rounded-xl border px-4 text-[17px] text-ink", active ? "border-purple-500 ring-4 ring-purple-100" : "border-line", mono && "tnum")}>
         {value}
         {active && <span className="ml-0.5 h-5 w-[2px] animate-pulse bg-navy-950" />}
       </div>
@@ -308,7 +301,7 @@ function Field({ label, value, active, mono }: { label: string; value: string; a
 
 function Phone({ children, style }: { children: ReactNode; style?: CSSProperties }) {
   return (
-    <div className="absolute rounded-[44px] bg-[#1b1d21] p-[8px] shadow-[0_40px_80px_-30px_rgb(0_0_0/0.7),inset_0_0_0_1.5px_#5b6069]" style={style}>
+    <div className="absolute rounded-[44px] bg-[#1b1d21] p-[8px] shadow-[0_40px_80px_-30px_rgb(0_0_0/0.7),inset_0_0_0_1.5px_#5b6069]" style={{...style,rotate:"3deg",boxShadow:"inset 0 0 0 2px #797982, 3px 1px 0 #cccdd2, 6px 2px 0 #82828c, 12px 25px 40px #2a1d4333"}}>
       <div className="relative h-full overflow-hidden rounded-[36px] bg-[#f2f2f4]">
         <span className="absolute left-1/2 top-2.5 z-20 h-[22px] w-[86px] -translate-x-1/2 rounded-full bg-black" />
         <div className="flex h-10 items-end justify-between px-6 pb-1 text-[11px] font-semibold text-ink">
@@ -324,7 +317,7 @@ function Share({ t, c }: { t: number; c: boolean }) {
   const phone = p(t, 0, 800);
   return (
     <>
-      <StepText t={t} n={2} title="Share it anywhere" body="WhatsApp, Instagram, SMS or email. One link, every network." c={c} dark />
+      <StepText t={t} n={2} title="Share it anywhere" body="WhatsApp, Instagram, SMS or email. One link, every network." c={c} />
       <Phone style={{ ...phoneAt(c),  transform: `translate3d(0, ${(1 - phone) * 80}px, 0) rotate(${(1 - phone) * 4}deg)`, opacity: phone }}>
         <div className="flex items-center gap-2.5 border-b border-black/5 bg-white px-4 py-2.5">
           <span className="grid size-8 place-items-center rounded-full bg-[#ffe4c7] text-[12px] font-semibold text-[#7a4100]">NJ</span>
@@ -375,7 +368,7 @@ function Pay({ t, c }: { t: number; c: boolean }) {
   const sending = t > 5700;
   return (
     <>
-      <StepText t={t} n={3} title="Your customer pays on their phone" body="They pick their network and confirm with their PIN. No app, no card needed." c={c} dark />
+      <StepText t={t} n={3} title="Your customer pays on their phone" body="They pick their network and confirm with their PIN. No app, no card needed." c={c} />
       <Phone style={{ ...phoneAt(c),  opacity: phone, transform: `translate3d(0, ${(1 - phone) * 60}px, 0)` }}>
         <div className="px-4 pt-3">
           <div className="text-center text-[11px] text-ink-4">Pay Duka la Amina</div>
@@ -499,15 +492,15 @@ function Outro({ t, c }: { t: number; c: boolean }) {
   return (
     <div className="absolute inset-0 grid place-items-center text-center">
       <div>
-        <div className={cx("mx-auto font-semibold leading-[1.02] tracking-[-0.045em] text-white", c ? "max-w-[420px] text-[44px]" : "text-[56px]")} style={enter(t, 200, 700, 24)}>
+        <div className={cx("mx-auto font-semibold leading-[1.02] tracking-[-0.045em] text-ink", c ? "max-w-[420px] text-[44px]" : "text-[56px]")} style={enter(t, 200, 700, 24)}>
           Build in sandbox today.
         </div>
-        <div className={cx("headline mx-auto mt-3 leading-none text-ice", c ? "max-w-[420px] text-[44px]" : "text-[56px]")} style={enter(t, 650, 700, 24)}>
+        <div className={cx("headline mx-auto mt-3 leading-none text-purple-700", c ? "max-w-[420px] text-[44px]" : "text-[56px]")} style={enter(t, 650, 700, 24)}>
           Go live when you&apos;re verified.
         </div>
         <div className={cx("mt-9 flex justify-center gap-3", c && "flex-col items-center")} style={enter(t, 1200, 600, 14)}>
-          <span className="inline-flex h-12 items-center rounded-full bg-ice px-7 text-[15px] font-semibold text-navy-950">Create free account</span>
-          <span className="inline-flex h-12 items-center rounded-full px-7 text-[15px] font-medium text-white ring-1 ring-inset ring-white/30">Read the docs</span>
+          <a href="/register" className="inline-flex h-12 items-center rounded-full bg-ice px-7 text-[15px] font-semibold text-navy-950">Create free account</a>
+          <a href="#demo" className="inline-flex h-12 items-center rounded-full px-7 text-[15px] font-medium text-ink ring-1 ring-inset ring-black/20">Try a payment</a>
         </div>
       </div>
     </div>

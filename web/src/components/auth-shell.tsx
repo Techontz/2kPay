@@ -8,8 +8,8 @@ export function AuthShell({ title, subtitle, children, footer, mode }: { title: 
     <div className="flex min-h-dvh flex-col items-center justify-center bg-[#efeee9] px-4 py-10">
       <Logo size={40} />
 
-      <main className="mt-8 w-full max-w-[440px] rounded-[32px] bg-white p-7 shadow-[0_30px_80px_-40px_rgb(20_20_20/0.25)] sm:p-9">
-        <nav className="grid grid-cols-2 rounded-full bg-[#f3f3ef] p-1 text-[14px] font-medium" aria-label="Account">
+      <main className="mt-8 w-full max-w-[440px] rounded-2xl bg-white p-7 shadow-float ring-1 ring-line sm:p-9">
+        <nav className="grid grid-cols-2 rounded-[10px] bg-[#f3f3ef] p-1 text-[14px] font-medium" aria-label="Account">
           {(
             [
               ["login", "/login", "Sign in"],
@@ -20,7 +20,7 @@ export function AuthShell({ title, subtitle, children, footer, mode }: { title: 
               key={key}
               href={href}
               aria-current={mode === key ? "page" : undefined}
-              className={cx("grid h-11 place-items-center rounded-full transition-colors", mode === key ? "bg-navy-950 text-white" : "text-ink-2 hover:text-ink")}
+              className={cx("grid h-11 place-items-center rounded-[10px] transition-colors", mode === key ? "bg-navy-950 text-white" : "text-ink-2 hover:text-ink")}
             >
               {label}
             </Link>

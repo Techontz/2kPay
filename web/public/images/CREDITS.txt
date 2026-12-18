@@ -8,3 +8,10 @@ developer.jpg	https://images.unsplash.com/photo-1612299273045-362a39972259	man i
 business-phone.jpg	https://images.unsplash.com/photo-1758611972971-1c8b9c6d7822	Young woman using smartphone at desk with laptop
 dar-street.jpg	https://images.unsplash.com/photo-1580060092295-dbe639fffda3	people walking on street during daytime
 market.jpg	https://images.unsplash.com/photo-1594044071561-a14920b38a90	woman in yellow and green sari sitting on brown wooden chair
+
+shared-phone.jpg	https://unsplash.com/photos/a-man-and-a-woman-standing-next-to-each-other-B0doEELZDO0	Ninthgrid · Two people looking at a phone
+phone-outdoors.jpg	https://unsplash.com/photos/woman-in-yellow-raincoat-holding-coffee-and-phone-SDBUdhVX968	Vitaly Gariev · Woman in a yellow jacket with coffee and phone
+mobile-checkout.jpg	https://unsplash.com/photos/young-woman-holding-credit-card-and-smartphone-zPKQe_P1Rz4	Vitaly Gariev · Customer using a phone and payment card
+
+Original artwork
+tanzania-checkout.png	AI-generated for 2kPay · Fictional customer at a waterfront café

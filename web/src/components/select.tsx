@@ -27,7 +27,8 @@ export function Select<T extends string | number>({
   label: string;
   icon?: ReactNode;
   size?: "md" | "lg";
-  tone?: "white" | "paper";
+  /** `frame` sits on the lime dashboard header and menu. */
+  tone?: "white" | "paper" | "frame";
   align?: "left" | "right";
   className?: string;
 }) {
@@ -121,10 +122,15 @@ export function Select<T extends string | number>({
         onClick={() => (open ? setOpen(false) : openMenu())}
         onKeyDown={onKeyDown}
         className={cx(
-          "flex w-full items-center gap-2.5 rounded-full pl-5 pr-2 text-left text-[14.5px] text-ink outline-none transition",
+          "flex w-full items-center gap-2.5 rounded-full pl-5 pr-2 text-left text-[14.5px] outline-none transition",
           size === "lg" ? "h-12" : "h-11",
-          tone === "paper" ? "bg-paper hover:bg-line-2" : "bg-white ring-1 ring-inset ring-line hover:ring-ink-4/50",
-          "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent",
+          tone === "frame"
+            ? "bg-white text-navy-950"
+            : tone === "paper"
+              ? "bg-paper text-ink hover:bg-line-2"
+              : "bg-white text-ink ring-1 ring-inset ring-line hover:ring-ink-4/50",
+          "focus-visible:ring-2 focus-visible:ring-inset",
+          "focus-visible:ring-accent",
           open && "ring-2 ring-inset ring-navy-900",
         )}
       >

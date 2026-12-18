@@ -1,12 +1,7 @@
 "use client";
 
-/**
- * Home page building blocks in a calm "planner" style: a greeting with a pebble stack, a week strip with
- * progress rings, a checklist of the day's payments, chip rows and a money card with a stacked bar.
- * Everything shown comes from the dashboard API; nothing is invented.
- */
-
 import { Check, Plus, X } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { MethodMark } from "@/components/dashboard/payments-table";
@@ -15,7 +10,7 @@ import { cx } from "@/components/ui";
 import type { Payment, Summary } from "@/lib/api";
 import { maskPhone, methodName, money, number } from "@/lib/format";
 
-/** Pebble and segment colours: deeper steps of the dashboard palette (lime, blue, peach, rose, mint). */
+/** Chart segment colours: deeper steps of the dashboard palette (lime, blue, peach, rose, mint). */
 export const STONES = ["#d3ff00", "#9fd8e0", "#ffc79a", "#ffb1ab", "#a8e6bd"];
 
 export const PAID = new Set(["succeeded", "partially_refunded", "refunded"]);
@@ -24,7 +19,7 @@ const WAITING = new Set(["processing", "requires_action", "requires_payment_meth
 /** A white planner card. `i` staggers its entrance. */
 export function Card({ children, className, i = 0 }: { children: ReactNode; className?: string; i?: number }) {
   return (
-    <section className={cx("rise-in rounded-[28px] bg-white p-6 ring-1 ring-black/[0.04] sm:p-7", className)} style={{ ["--i" as string]: i }}>
+    <section className={cx("rise-in min-w-0 rounded-2xl bg-white p-4 ring-1 ring-black/[0.04] sm:p-7", className)} style={{ ["--i" as string]: i }}>
       {children}
     </section>
   );
@@ -32,7 +27,7 @@ export function Card({ children, className, i = 0 }: { children: ReactNode; clas
 
 export function CardTitle({ children, count, action }: { children: ReactNode; count?: ReactNode; action?: ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-3">
+    <div className="flex flex-wrap items-center justify-between gap-3">
       <h2 className="text-[20px] font-semibold tracking-[-0.03em] text-navy-950">{children}</h2>
       <div className="flex items-center gap-2.5">
         {count !== undefined && <span className="text-[13px] text-ink-3 tnum">{count}</span>}
@@ -55,89 +50,39 @@ function greeting(d = new Date()) {
   return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
 }
 
-/** Greeting card: who and where on the left; a pebble stack and the share of payments paid on the right. */
-export function GreetingCard({ name, project, env, summary }: { name: string; project: string; env: string; summary: Summary | null | undefined }) {
-  const t = summary?.totals;
-  const share = t && t.payments > 0 ? t.succeeded / t.payments : null;
-  const methods = (summary?.methods ?? []).filter((m) => m.volume > 0).slice(0, 4);
-  const today = new Date().toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
-
+export function GreetingCard({ name, project, env, summary, children }: { children: ReactNode; name: string; project: string; env: string; summary: Summary | null | undefined }) {
+  const totals = summary?.totals;
+  const rate = totals?.payments ? Math.round(100 * totals.succeeded / totals.payments) : null;
   return (
-    <Card className="grid items-center gap-8 overflow-hidden !p-7 sm:!p-9 lg:grid-cols-[1fr_auto]">
-      <div>
-        <h1 className="text-[34px] font-semibold leading-[1.05] tracking-[-0.04em] text-navy-950 sm:text-[46px]">
-          {greeting()},
-          <br />
-          {name}
-        </h1>
-        <p className="mt-3 text-[15px] text-ink-3">
-          {today} · {project} · {env === "test" ? "Test data, nothing here is real money" : "Live data"}
-        </p>
-      </div>
-
-      <div className="flex items-center gap-7 sm:gap-10">
-        <Pebbles colors={methods.length ? methods.map((_, i) => STONES[i]) : ["#ecece6", "#f1f1ec", "#f5f5f1"]} />
-        <div className="min-w-[150px]">
-          {summary ? (
-            <>
-              <div className="text-[56px] font-semibold leading-none tracking-[-0.05em] text-navy-950 tnum sm:text-[64px]">{share === null ? "–" : `${Math.round(share * 100)}%`}</div>
-              <div className="mt-1.5 text-[13.5px] text-ink-3 tnum">
-                {t ? `${number(t.succeeded)} of ${number(t.payments)} paid` : ""} · {summary.period_days} days
-              </div>
-              <ul className="mt-3 space-y-1">
-                {methods.length ? (
-                  methods.map((m, i) => (
-                    <li key={m.payment_method} className="flex items-center gap-2 text-[13px] text-ink-2">
-                      <span className="size-2.5 rounded-full" style={{ background: STONES[i] }} />
-                      {methodName(m.payment_method)}
-                    </li>
-                  ))
-                ) : (
-                  <li className="text-[13px] text-ink-4">No paid payments yet</li>
-                )}
-              </ul>
-            </>
-          ) : (
-            <Skeleton className="h-28 w-40 rounded-[20px]" />
-          )}
+    <section className="rise-in">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="break-words text-[26px] font-bold tracking-[-0.04em] sm:text-[32px]">{greeting()}, {name}</h1>
+          <p className="mt-1 break-words text-sm text-ink-3">{project} · {env === "test" ? "Sandbox payments only" : "Live payments"}</p>
         </div>
+        {children}
       </div>
-    </Card>
+      <dl className="merchant-totals tnum">
+        {[
+          {label: summary ? `Collected · Last ${summary.period_days} days` : "Collected", value: totals && summary ? money(totals.volume, summary.currency) : null, art:"wallet"},
+          {label:"Payments", value:totals ? number(totals.payments) : null, art:"card"},
+          {label:"Success rate", value:totals ? (rate === null ? "—" : rate + "%") : null, art:"chart"},
+        ].map(({label,value,art})=>(
+          <div key={art}>
+            <dt>{label}</dt>
+            <dd>{value ?? <Skeleton className="h-9 w-20"/>}
+              <Image className="merchant-art" unoptimized src={`/sculptures/${art}.webp`} alt="" width={148} height={148}/>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
   );
 }
 
-/** Stacked pebbles, the largest at the bottom; they drop in one by one. */
-function Pebbles({ colors }: { colors: string[] }) {
-  const n = colors.length;
-  return (
-    <svg viewBox="0 0 140 150" className="h-[118px] w-[110px] shrink-0 sm:h-[150px] sm:w-[140px]" aria-hidden>
-      <defs>
-        <linearGradient id="pebble-sheen" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="#fff" stopOpacity="0.55" />
-          <stop offset="0.5" stopColor="#fff" stopOpacity="0" />
-          <stop offset="1" stopColor="#000" stopOpacity="0.06" />
-        </linearGradient>
-      </defs>
-      <ellipse cx="70" cy="142" rx="54" ry="5" fill="#121212" opacity="0.06" />
-      {colors.map((c, i) => {
-        const w = 118 - i * 18;
-        const h = 30 - i * 2;
-        const y = 138 - (i + 1) * 30 + i * 2;
-        return (
-          <g key={i} className="pebble" style={{ ["--i" as string]: i, transformOrigin: `70px ${y + h}px` }}>
-            <rect x={70 - w / 2} y={y} width={w} height={h} rx={h / 2} fill={c} />
-            <rect x={70 - w / 2} y={y} width={w} height={h} rx={h / 2} fill="url(#pebble-sheen)" />
-          </g>
-        );
-      })}
-      {n === 0 && null}
-    </svg>
-  );
-}
-
-/** Seven day cards; each ring shows that day's takings against the best day of the week. */
 export function WeekStrip({ series, selected, onSelect, currency }: { series: Summary["series"] | null; selected: string | null; onSelect: (date: string) => void; currency: string }) {
-  if (!series) return <Skeleton className="h-[112px] w-full rounded-[28px]" />;
+  if (!series) return <Skeleton className="h-[112px] w-full rounded-2xl" />;
+  if (!series.length) return null;
   const week = series.slice(-7);
   const max = Math.max(...week.map((d) => d.volume), 1);
   const todayKey = localKey(new Date());
@@ -145,15 +90,15 @@ export function WeekStrip({ series, selected, onSelect, currency }: { series: Su
   const total = week.reduce((a, d) => a + d.volume, 0);
 
   return (
-    <div className="rise-in" style={{ ["--i" as string]: 1 }}>
-      <div className="mb-3 flex items-center justify-between px-1">
+    <div className="rise-in rounded-2xl border border-line bg-white p-2 sm:p-4" style={{ ["--i" as string]: 1 }}>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-1 px-1 pt-1">
         <span className="text-[14px] font-medium text-ink-2">
           {first.toLocaleDateString("en-GB", { day: "numeric", month: "short" })} – {last.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
         </span>
-        <span className="text-[13px] text-ink-3 tnum">{money(total, currency)} this week</span>
+        <span className="text-[13px] text-ink-3 tnum">{money(total, currency)} in 7 days</span>
       </div>
-      <div className="grid grid-cols-7 gap-2 sm:gap-3" role="radiogroup" aria-label="Day">
-        {week.map((d, i) => {
+      <div className="grid grid-cols-7 gap-1 sm:gap-3" role="radiogroup" aria-label="Day">
+        {week.map((d) => {
           const on = d.date === selected;
           const date = new Date(`${d.date}T00:00:00`);
           return (
@@ -164,47 +109,23 @@ export function WeekStrip({ series, selected, onSelect, currency }: { series: Su
               aria-label={`${date.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}: ${money(d.volume, currency)}, ${d.count} payments`}
               onClick={() => onSelect(d.date)}
               className={cx(
-                "flex flex-col items-center gap-2 rounded-[22px] py-3 transition-colors duration-200 sm:rounded-[24px] sm:py-4",
-                on ? "bg-navy-950 text-white" : "bg-white text-ink-2 ring-1 ring-black/[0.04] hover:bg-[#fbfbf9]",
+                "flex flex-col items-center gap-1 rounded-lg py-2 transition-colors",
+                on ? "bg-accent-soft text-accent" : "text-ink-2 hover:bg-canvas",
               )}
             >
               <span className="text-[11.5px] sm:text-[13px]">
                 {date.toLocaleDateString("en-GB", { weekday: "short" })}
-                {d.date === todayKey && <span className={cx("ml-1 inline-block size-1.5 rounded-full align-middle", on ? "bg-ice" : "bg-navy-950")} />}
+                {d.date === todayKey && <span className={cx("ml-1 hidden sm:inline-block size-1.5 rounded-full align-middle", on ? "bg-ice" : "bg-navy-950")} />}
               </span>
-              <Ring value={d.volume / max} label={String(date.getDate())} dark={on} i={i} />
+              <span className="font-semibold tnum">{date.getDate()}</span>
+              <span aria-hidden className="mt-1 h-1 w-3/5 overflow-hidden rounded-full bg-black/10">
+                <span className={cx("block h-full rounded-full", on ? "bg-accent" : "bg-[#9fd400]")} style={{ width: (100 * d.volume / max) + "%" }} />
+              </span>
             </button>
           );
         })}
       </div>
     </div>
-  );
-}
-
-function Ring({ value, label, dark, i }: { value: number; label: string; dark: boolean; i: number }) {
-  const r = 15, c = 2 * Math.PI * r;
-  return (
-    <span className="relative grid size-10 place-items-center sm:size-11">
-      <svg viewBox="0 0 36 36" className="absolute inset-0 -rotate-90" aria-hidden>
-        <circle cx="18" cy="18" r={r} fill="none" stroke={dark ? "rgb(255 255 255/0.18)" : "#ecece6"} strokeWidth="2.6" />
-        {value > 0 && (
-          <circle
-            className="ring-progress"
-            cx="18"
-            cy="18"
-            r={r}
-            fill="none"
-            stroke={dark ? "#d3ff00" : "#9fd400"}
-            strokeWidth="2.6"
-            strokeLinecap="round"
-            strokeDasharray={c}
-            strokeDashoffset={c * (1 - Math.min(1, value))}
-            style={{ ["--c" as string]: c, ["--i" as string]: i }}
-          />
-        )}
-      </svg>
-      <span className={cx("text-[13px] font-semibold tnum sm:text-[14px]", dark ? "text-white" : "text-navy-950")}>{label}</span>
-    </span>
   );
 }
 
@@ -224,7 +145,7 @@ export function DayPayments({ date, payments, currency }: { date: string | null;
         {rows === null ? (
           <div className="space-y-3">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-11 w-full" />)}</div>
         ) : rows.length === 0 ? (
-          <p className="rounded-[20px] bg-[#f6f6f2] px-5 py-8 text-center text-[14px] text-ink-3">No payments on this day.</p>
+          <p className="rounded-[20px] bg-canvas px-5 py-6 text-center text-[14px] text-ink-3"><Image className="merchant-art mx-auto mb-2" unoptimized src="/sculptures/logs.webp" alt="" width={64} height={64}/>No payments on this day.</p>
         ) : (
           <ul key={date} className="divide-y divide-line/70">
             {rows.map((p) => {
@@ -232,7 +153,7 @@ export function DayPayments({ date, payments, currency }: { date: string | null;
               const waiting = WAITING.has(p.status);
               return (
                 <li key={p.id}>
-                  <Link href="/dashboard/payments" className="-mx-2 flex items-center gap-3 rounded-[16px] px-2 py-2.5 transition-colors hover:bg-[#f6f6f2]">
+                  <Link href="/dashboard/payments" className="-mx-2 flex items-center gap-3 rounded-[16px] px-2 py-2.5 transition-colors hover:bg-mist">
                     <Tick state={ok ? "done" : waiting ? "open" : "failed"} />
                     <span className="w-[68px] shrink-0 text-[13px] text-ink-3 tnum">{new Date(p.created * 1000).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).toLowerCase()}</span>
                     <span className="min-w-0 flex-1 leading-tight">
@@ -258,7 +179,7 @@ export function DayPayments({ date, payments, currency }: { date: string | null;
 }
 
 export function Tick({ state }: { state: "done" | "open" | "failed" }) {
-  if (state === "open") return <span className="size-[26px] shrink-0 rounded-full ring-[1.5px] ring-inset ring-[#d9d9d3]" aria-label="Waiting" />;
+  if (state === "open") return <span className="size-[26px] shrink-0 rounded-full ring-[1.5px] ring-inset ring-line" aria-label="Waiting" />;
   return (
     <span className={cx("grid size-[26px] shrink-0 place-items-center rounded-full text-white", state === "done" ? "bg-[#8bbf95]" : "bg-[#f28b82]")} aria-label={state === "done" ? "Paid" : "Failed"}>
       {state === "done" ? <Check size={14} strokeWidth={3} /> : <X size={13} strokeWidth={3} />}
@@ -279,10 +200,10 @@ export function Chips<T extends string | number>({ label, value, options, onChan
           const on = o.value === value;
           const cls = cx(
             "h-9 rounded-[12px] px-3.5 text-[13px] transition-colors duration-150",
-            on ? "bg-navy-950 font-medium text-white" : "bg-[#f3f3ef] text-ink-2",
+            on ? "bg-navy-950 font-medium text-white" : "bg-mist text-ink-2",
           );
           return onChange ? (
-            <button key={o.value} role="radio" aria-checked={on} onClick={() => onChange(o.value)} className={cx(cls, !on && "hover:bg-[#ebebe5] hover:text-ink")}>
+            <button key={o.value} role="radio" aria-checked={on} onClick={() => onChange(o.value)} className={cx(cls, !on && "hover:bg-line-2 hover:text-ink")}>
               {o.label}
             </button>
           ) : (
@@ -305,12 +226,12 @@ export function MoneyCard({ summary, currency }: { summary: Summary | null | und
   const rest = methods.slice(4).reduce((a, m) => a + m.volume, 0);
 
   return (
-    <Card i={4} className="grid gap-7 lg:grid-cols-[minmax(240px,0.8fr)_1.6fr]">
+    <Card i={4} className="grid grid-cols-1 gap-7 lg:grid-cols-[minmax(240px,0.8fr)_1.6fr]">
       <div>
         <div className="text-[14px] text-ink-3">Collected · last {summary?.period_days ?? "…"} days</div>
         {t ? (
           <>
-            <div className="mt-1 text-[44px] font-semibold leading-none tracking-[-0.045em] text-navy-950 tnum sm:text-[52px]">{money(t.volume, currency)}</div>
+            <div className="mt-1 text-[28px] font-semibold leading-tight tracking-[-0.04em] text-navy-950 tnum [overflow-wrap:anywhere] sm:text-[34px]">{money(t.volume, currency)}</div>
             <div className="mt-3 text-[13.5px] text-ink-3 tnum">
               Fees {money(t.fees, currency)} · Net {money(t.net, currency)}
               {t.refunded > 0 && ` · Refunded ${money(t.refunded, currency)}`}
@@ -322,26 +243,26 @@ export function MoneyCard({ summary, currency }: { summary: Summary | null | und
       </div>
 
       <div className="min-w-0">
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,145px),1fr))] gap-2.5">
           {(top.length ? top : [null, null, null, null]).map((m, i) =>
             m ? (
-              <div key={m.payment_method} className="rounded-[20px] bg-[#f6f6f2] px-4 py-3">
+              <div key={m.payment_method} className="rounded-[20px] bg-mist px-4 py-3">
                 <div className="flex items-center gap-2 text-[12.5px] text-ink-3">
                   <MethodMark method={m.payment_method} size={20} />
                   <span className="truncate">{methodName(m.payment_method)}</span>
                 </div>
-                <div className="mt-1 truncate text-[17px] font-semibold tracking-[-0.02em] text-navy-950 tnum">{money(m.volume, currency)}</div>
+                <div className="mt-1 [overflow-wrap:anywhere] text-[16px] font-semibold tracking-[-0.02em] text-navy-950 tnum">{money(m.volume, currency)}</div>
               </div>
             ) : (
-              <div key={i} className="h-[70px] rounded-[20px] bg-[#f6f6f2]" />
+              <div key={i} className="h-[70px] rounded-[20px] bg-mist" />
             ),
           )}
         </div>
-        <div className="mt-4 flex h-4 gap-1 overflow-hidden rounded-full bg-[#f3f3ef]" role="img" aria-label={top.map((m) => `${methodName(m.payment_method)} ${Math.round((m.volume / (total || 1)) * 100)}%`).join(", ") || "No payments yet"}>
+        <div className="mt-4 flex h-4 gap-1 overflow-hidden rounded-full bg-mist" role="img" aria-label={top.map((m) => `${methodName(m.payment_method)} ${Math.round((m.volume / (total || 1)) * 100)}%`).join(", ") || "No payments yet"}>
           {top.map((m, i) => (
             <span key={m.payment_method} className="bar-grow h-full rounded-full" style={{ width: `${(m.volume / total) * 100}%`, background: STONES[i], ["--i" as string]: i }} />
           ))}
-          {rest > 0 && <span className="bar-grow h-full rounded-full bg-[#d9d9d3]" style={{ width: `${(rest / total) * 100}%`, ["--i" as string]: 4 }} />}
+          {rest > 0 && <span className="bar-grow h-full rounded-full bg-line" style={{ width: `${(rest / total) * 100}%`, ["--i" as string]: 4 }} />}
         </div>
         <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[12.5px] text-ink-3">
           {top.map((m, i) => (
@@ -384,7 +305,6 @@ export function WelcomeCard({ name, env }: { name: string; env: string }) {
           </Link>
         </div>
         <div className="flex items-center gap-7 sm:gap-10">
-          <Pebbles colors={STONES.slice(0, 3)} />
           <div className="min-w-[150px]">
             <div className="text-[56px] font-semibold leading-none tracking-[-0.05em] text-navy-950 tnum sm:text-[64px]">0/3</div>
             <div className="mt-1.5 text-[13.5px] text-ink-3">first steps done</div>

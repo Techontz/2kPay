@@ -22,7 +22,7 @@ export default function LiveRequestsPage() {
     <>
       <AdminHeader title="Production access" description="Projects asking to take real payments. The business must be verified first." />
       {!data ? (
-        <Skeleton className="h-40 w-full rounded-[28px]" />
+        <Skeleton className="h-40 w-full rounded-2xl" />
       ) : data.data.length === 0 ? (
         <Card className="px-6 py-14 text-center text-[15px] text-ink-3">No requests waiting.</Card>
       ) : (

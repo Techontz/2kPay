@@ -1,0 +1,73 @@
+.pay-sculpture {
+  height: auto;
+  filter: drop-shadow(0 10px 9px rgb(55 15 112 / 0.13));
+}
+.business-stage {
+  background: radial-gradient(ellipse at 60% 40%, #fff, #eee9fc 74%, #e4def6);
+}
+.business-orbit {
+  position: absolute;
+  inset: 17% -3%;
+  border: 48px solid #d3ff00;
+  border-radius: 100%;
+  transform: rotate(-32deg);
+  box-shadow:
+    inset 0 5px 10px #8baf0080,
+    0 12px 30px #69459918;
+}
+.business-phone {
+  transform: perspective(1100px) rotateY(-14deg) rotateZ(8deg);
+  box-shadow:
+    inset 0 0 0 2px #777984,
+    -3px 0 #e0e1e8,
+    -7px 1px #92939c,
+    -9px 2px #575667,
+    -26px 32px 48px #30234144;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .business-phone,
+  .pay-sculpture,
+  .business-alert {
+    transition: transform 0.75s cubic-bezier(0.2, 0.75, 0.25, 1);
+  }
+  .business-stage:hover .business-phone {
+    transform: perspective(1100px) rotateY(-5deg) rotateZ(3deg)
+      translateY(-10px);
+  }
+  .business-stage:hover .business-alert {
+    transform: translateY(-14px);
+  }
+  .group:hover .pay-sculpture {
+    transform: translateY(-8%) rotate(7deg) scale(1.06);
+  }
+  @supports (animation-timeline: view()) {
+    .pay-sculpture,
+    .business-alert {
+      animation: pay-arrival linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+@keyframes pay-arrival {
+  from {
+    translate: 0 20%;
+    rotate: -10deg;
+  }
+  to {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+}
+
+@media (max-width: 399px) {
+  .business-phone {
+    scale: .83;
+    transform-origin: top center;
+    left: 50%;
+    transform: perspective(1100px) rotateY(-10deg) rotateZ(3deg);
+  }
+  .business-alert {
+    bottom: 1.25rem;
+  }
+}

@@ -30,7 +30,7 @@ export default function ProfilesPage() {
       />
 
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-        {data === null && [0, 1].map((i) => <Skeleton key={i} className="h-56 rounded-[28px]" />)}
+        {data === null && [0, 1].map((i) => <Skeleton key={i} className="h-56 rounded-2xl" />)}
         {data?.data.map((p) => (
           <Card key={p.id} className="flex flex-col p-6">
             <div className="flex items-start justify-between gap-3">

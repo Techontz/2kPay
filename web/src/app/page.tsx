@@ -1,22 +1,28 @@
+import { Hanken_Grotesk } from "next/font/google";
 import { BentoShowcase } from "@/components/marketing/bento";
 import { Hero } from "@/components/marketing/hero";
 import { HowItWorks } from "@/components/marketing/how-it-works";
-import { JoinWall } from "@/components/marketing/join-wall";
 import { TrustStrip } from "@/components/marketing/trust-strip";
-import { CtaPanel, SiteFooter, WhyChoose, ZeroFriction } from "@/components/marketing/landing";
+import {
+  CtaPanel,
+  SiteFooter,
+  WhyChoose,
+  ZeroFriction,
+} from "@/components/marketing/landing";
 import { Demo, Pricing } from "@/components/marketing/sections";
 import { SiteHeader } from "@/components/marketing/site-header";
 
+const font = Hanken_Grotesk({ subsets: ["latin"] });
+
 export default function Home() {
   return (
-    <div className="bg-paper">
+    <div className={`pay-home bg-paper ${font.className}`}>
       <SiteHeader />
-      <main>
+      <main className="scroll-mt-16">
         <Hero />
-        <TrustStrip />
         <BentoShowcase />
+        <TrustStrip />
         <HowItWorks />
-        <JoinWall />
         <ZeroFriction />
         <WhyChoose />
         <Demo />

@@ -71,7 +71,7 @@ export default function InstitutionsPage() {
           No institutional clients yet. Register TAIFA with <code className="rounded bg-paper px-1.5 py-0.5 font-mono text-[13px]">php artisan twok:institution register</code>.
         </Card>
       ) : !data ? (
-        <Skeleton className="h-64 w-full rounded-[28px]" />
+        <Skeleton className="h-64 w-full rounded-2xl" />
       ) : (
         <div className="space-y-3">
           <Card className="flex flex-wrap items-center gap-x-6 gap-y-2 p-6">

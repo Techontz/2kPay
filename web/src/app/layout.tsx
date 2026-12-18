@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Hanken_Grotesk, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
+import { JetBrains_Mono } from "next/font/google";
 import { MotionObserver } from "@/components/motion";
 import { SupportAssistant } from "@/components/support-assistant";
 import "./globals.css";
 
-const body = Hanken_Grotesk({ variable: "--font-body", subsets: ["latin"] });
+const body = localFont({ src: "./fonts/manrope.woff2", variable: "--font-body", weight: "200 800" });
 const code = JetBrains_Mono({ variable: "--font-code", subsets: ["latin"] });
-// Handwritten accent for a few marketing headlines only.
+
 
 export const metadata: Metadata = {
   title: { default: "2kPay: one API for payments across Africa", template: "%s · 2kPay" },

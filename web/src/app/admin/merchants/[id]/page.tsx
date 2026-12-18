@@ -37,7 +37,7 @@ export default function MerchantDetail() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  if (!data) return <Skeleton className="h-96 w-full rounded-[28px]" />;
+  if (!data) return <Skeleton className="h-96 w-full rounded-2xl" />;
   const org = data.organization;
   const pending = data.status === "pending";
   const flagged = Object.entries(flags).filter(([, n]) => n !== undefined);
