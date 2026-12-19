@@ -2,6 +2,9 @@
 export type Sample = { lang: string; code: string };
 
 export const SAMPLES = {
+  "first": [
+    { lang: "curl", code: 'curl "https://2kpay.co.tz/v1/payment-intents" \\\n  -H "Authorization: Bearer sk_test_..." \\\n  -H "Idempotency-Key: order-2041" \\\n  -H "Content-Type: application/json" \\\n  -d \'{"amount": 25000, "currency": "TZS",\n       "customer": {"phone": "0754123456"}}\'' },
+  ],
   "keys": [
     { lang: "curl", code: 'curl "https://2kpay.co.tz/v1/payment-methods" \\\n  -H "Authorization: Bearer sk_test_..."' },
     { lang: "Node", code: 'const res = await fetch(`https://2kpay.co.tz/v1/payment-methods`, {\n  headers: { Authorization: `Bearer ${process.env.TWOK_SECRET_KEY}` },\n});\nconsole.log(res.headers.get("request-id"), await res.json());' },

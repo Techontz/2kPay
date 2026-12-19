@@ -1,5 +1,5 @@
-import { Academy } from "@/components/guides/academy";
+import { ApiGuide } from "@/components/guides/api-guide";
 
 export default function DeveloperGuidesPage() {
-  return <Academy track="developers" />;
+  return <ApiGuide />;
 }
